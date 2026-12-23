@@ -14,6 +14,9 @@ const MIGRATIONS_FOLDER = join(__dirname, '..', 'drizzle');
 // 64-bit key chosen once for this repo's schema migrations.
 const MIGRATION_LOCK_KEY = 4_027_180_517;
 
+// Longer than a query's: nothing retries a boot but the platform, whose restarts are limited.
+const BOOT_CONNECT_RETRY_TIMEOUT_MS = 60_000;
+
 /**
  * Applies the committed `drizzle/` migrations to the database the connection string names, so a
  * deployment brings its own schema up to date instead of waiting for someone with psql.
@@ -36,7 +39,10 @@ export async function runMigrations({
         throw new ConfigurationError('Database connection string is missing');
     }
 
-    const { db, close } = createDb({ config: { connectionString, maxConnections: 1 }, ...(logger ? { logger } : {}) });
+    const { db, close } = createDb({
+        config: { connectionString, maxConnections: 1, connectRetryTimeoutMs: BOOT_CONNECT_RETRY_TIMEOUT_MS },
+        ...(logger ? { logger } : {}),
+    });
 
     logger?.info({ migrationsFolder }, 'Applying database migrations');
 

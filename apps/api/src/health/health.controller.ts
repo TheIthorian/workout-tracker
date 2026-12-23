@@ -1,6 +1,5 @@
 import { Controller, Get, Header, Inject, UseGuards } from '@nestjs/common';
-import { sql } from 'drizzle-orm';
-import type { Db } from '@app/db';
+import { pingDatabase, type Db } from '@app/db';
 import { EntityNotFoundError } from '@app/errors';
 import type { Logger } from '@app/logger';
 import { CurrentUser, SessionAuthGuard, type CurrentUserContext } from '@app/nest-common';
@@ -42,7 +41,7 @@ export class HealthController {
     @Get('ready')
     @Header('content-type', 'text/plain')
     async getReadiness(): Promise<string> {
-        await this.db.execute(sql`select 1`);
+        await pingDatabase({ db: this.db });
 
         return 'ready';
     }

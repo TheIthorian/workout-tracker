@@ -1,4 +1,14 @@
-import { backoffDelay, DEFAULT_RETRY_POLICY, isRetryableStatus, type RetryPolicy } from '@app/api-client/retry';
+import { backoffDelay, isRetryableStatus, type RetryPolicy } from '@app/api-client/retry';
+
+/**
+ * About 23s across five backoffs: a person waits longer than an MCP client will, and a cold start
+ * wakes the API and then the database behind it on its first query.
+ */
+export const WEB_RETRY_POLICY: RetryPolicy = {
+    maxAttempts: 6,
+    initialDelayMs: 1_000,
+    maxDelayMs: 8_000,
+};
 
 /** Methods that change nothing, so repeating one whose response was lost cannot double a write. */
 const SAFE_METHODS = new Set(['get', 'head', 'options']);
@@ -17,7 +27,7 @@ export function retryDelayFor({
     method,
     status,
     attempt,
-    policy = DEFAULT_RETRY_POLICY,
+    policy = WEB_RETRY_POLICY,
 }: {
     method: string | undefined;
     status: number | undefined;

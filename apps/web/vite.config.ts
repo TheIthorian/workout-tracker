@@ -2,7 +2,9 @@ import { loadEnv } from 'vite';
 import { defineConfig } from 'vitest/config';
 import react from '@vitejs/plugin-react-swc';
 import path from 'path';
+import { VitePWA } from 'vite-plugin-pwa';
 import type { Plugin } from 'vite';
+import { APP_NAME } from './src/constants';
 
 // https://vitejs.dev/config/
 export default defineConfig(({ mode }) => {
@@ -51,7 +53,7 @@ export default defineConfig(({ mode }) => {
             // Accessible-role queries are slow in jsdom, and CI runs every package's suite at once.
             testTimeout: 30_000,
         },
-        plugins: [react(), siteOriginHtmlPlugin({ siteOrigin })],
+        plugins: [react(), siteOriginHtmlPlugin({ siteOrigin }), installableApp()],
         resolve: {
             alias: {
                 '@': path.resolve(__dirname, './src'),
@@ -77,4 +79,44 @@ function siteOriginHtmlPlugin({ siteOrigin }: { siteOrigin: string }): Plugin {
             },
         },
     };
+}
+
+/**
+ * The web app manifest that makes the app installable, and a service worker holding the app shell
+ * only. API responses are deliberately not cached: a stale workout is worse than a clear "can't
+ * reach the server". `src/lib/service-worker.ts` registers the worker.
+ */
+function installableApp(): ReturnType<typeof VitePWA> {
+    // The light `theme-color` in index.html; a manifest has no dark variant.
+    const pageBackground = '#dce7f0';
+
+    return VitePWA({
+        injectRegister: false,
+        registerType: 'prompt',
+        manifest: {
+            id: '/',
+            name: APP_NAME,
+            short_name: APP_NAME,
+            description: 'See what to train next, log each set, and track the muscles you’ve trained.',
+            start_url: '/',
+            scope: '/',
+            display: 'standalone',
+            orientation: 'portrait',
+            background_color: pageBackground,
+            theme_color: pageBackground,
+            icons: [
+                { src: '/pwa-192x192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
+                { src: '/pwa-512x512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
+                { src: '/pwa-maskable-512x512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+            ],
+        },
+        workbox: {
+            globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
+            globIgnores: ['og-preview.png'],
+            navigateFallback: '/index.html',
+            // Full-page navigations the API answers itself, such as the OAuth authorize redirect.
+            navigateFallbackDenylist: [/^\/api\//, /^\/\.well-known\//],
+            cleanupOutdatedCaches: true,
+        },
+    });
 }

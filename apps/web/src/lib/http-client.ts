@@ -4,6 +4,7 @@ import type { ProblemDetails } from '@/models/error';
 import { getApiBaseUrl } from './api-base-url';
 import { retryDelayFor } from './request-retry';
 import { buildAuthPath } from './return-url';
+import { WakingNotice, type Notice } from './waking-notice';
 
 declare module 'axios' {
     interface AxiosRequestConfig {
@@ -13,6 +14,15 @@ declare module 'axios' {
 }
 
 const API_BASE = getApiBaseUrl();
+
+/** Room for a cold start on top of a slow handler, without leaving a dead connection spinning forever. */
+const REQUEST_TIMEOUT_MS = 120_000;
+
+/** Photos go up over gym wifi, so an upload gets longer than a plain request. */
+const UPLOAD_TIMEOUT_MS = 300_000;
+
+/** Axios codes for a request that was given up on rather than refused, so repeating it only doubles the wait. */
+const ABANDONED_CODES = new Set<string | undefined>([AxiosError.ECONNABORTED, AxiosError.ETIMEDOUT]);
 
 /** Routes a signed-out visitor may legitimately be on, so a 401 there must not bounce them again. */
 const PUBLIC_PATHS = ['/login', '/register'];
@@ -31,12 +41,14 @@ type PlatformError = {
  */
 class AppHttpClient {
     private axiosInstance: AxiosInstance;
+    private readonly wakingNotice = new WakingNotice(showWakingNotice);
 
     constructor() {
         this.axiosInstance = axios.create({
             // In dev, default to same-origin + Vite proxy (see vite.config.ts). Override with VITE_API_BASE_URL.
             baseURL: API_BASE,
             withCredentials: true,
+            timeout: REQUEST_TIMEOUT_MS,
             headers: { 'Content-Type': 'application/json' },
         });
 
@@ -54,7 +66,7 @@ class AppHttpClient {
     }
 
     async postFormData<T>(url: string, data: FormData): Promise<T> {
-        const response = await this.axiosInstance.post<T>(url, data);
+        const response = await this.axiosInstance.post<T>(url, data, { timeout: UPLOAD_TIMEOUT_MS });
         return response.data;
     }
 
@@ -106,19 +118,29 @@ class AppHttpClient {
 
     /**
      * Replays a request the API could not answer yet - it, or the database it wakes on first use,
-     * was asleep - so the visitor sees a slow tap rather than an error toast.
+     * was asleep - so the visitor sees that it is starting rather than an error toast.
      */
     private async retryIfWaking(error: AxiosError): Promise<AxiosResponse | undefined> {
         const config = error.config;
-        if (!config || axios.isCancel(error)) return undefined;
+        if (!config || axios.isCancel(error) || ABANDONED_CODES.has(error.code)) return undefined;
+        // Offline, there is no server to wait for.
+        if (!error.response && !navigator.onLine) return undefined;
 
         const attempt = config.attempt ?? 1;
         const delay = retryDelayFor({ method: config.method, status: error.response?.status, attempt });
         if (delay === null) return undefined;
 
-        await new Promise((resolve) => setTimeout(resolve, delay));
+        // Later attempts run inside the first one's await, so it alone owns the notice.
+        const isFirstRetry = attempt === 1;
+        if (isFirstRetry) this.wakingNotice.begin();
 
-        return this.axiosInstance.request({ ...config, attempt: attempt + 1 });
+        try {
+            await new Promise((resolve) => setTimeout(resolve, delay));
+
+            return await this.axiosInstance.request({ ...config, attempt: attempt + 1 });
+        } finally {
+            if (isFirstRetry) this.wakingNotice.end();
+        }
     }
 
     private handleUnauthorizedError(error: AxiosError<ProblemDetails> | AxiosError<PlatformError>): void {
@@ -166,7 +188,7 @@ export function handleAxiosError(error: AxiosError<unknown>): void {
                 variant: 'destructive',
             });
         }
-    } else if (error.response?.status && [502, 503, 504].includes(error.response.status)) {
+    } else if (!error.response || [502, 503, 504].includes(error.response.status)) {
         toast({
             title: 'Can’t reach the server',
             description: 'Check your connection and try again.',
@@ -185,17 +207,20 @@ export function handleAxiosError(error: AxiosError<unknown>): void {
             variant: 'destructive',
         });
     } else {
-        // Anything with no response at all — CORS, DNS, a dropped connection.
-        const causeMsg =
-            error.cause && typeof error.cause === 'object' && 'message' in error.cause
-                ? String((error.cause as { message?: unknown }).message)
-                : undefined;
         toast({
-            title: error.message || 'Error',
-            description: causeMsg || error.message || 'Something went wrong. Try again shortly.',
+            title: 'Error',
+            description: 'Something went wrong. Try again shortly.',
             variant: 'destructive',
         });
     }
+}
+
+function showWakingNotice(): Notice {
+    return toast({
+        title: 'Starting up…',
+        description: 'The server was asleep. This can take a few seconds.',
+        duration: Infinity,
+    });
 }
 
 function isPlainObject(value: unknown): value is Record<string, unknown> {

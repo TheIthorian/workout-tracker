@@ -42,7 +42,8 @@ const OAuthErrorPage = lazy(() => import('./pages/oauth/OAuthErrorPage'));
 const queryClient = new QueryClient({
     defaultOptions: {
         queries: {
-            retry: 1,
+            // The HTTP client already retries while the server wakes; repeating a real failure gains nothing.
+            retry: false,
             refetchOnWindowFocus: false,
         },
     },
