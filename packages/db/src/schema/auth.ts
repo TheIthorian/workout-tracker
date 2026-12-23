@@ -62,8 +62,6 @@ export const account = pgTable(
     'account',
     {
         id: text('id').primaryKey().notNull(),
-        // Required by better-auth 1.7.0-1.7.2 only, and never written since. It must stay nullable:
-        // better-auth rejects every auth request when a required column is one it does not know.
         issuer: text('issuer'),
         accountId: text('account_id').notNull(),
         providerId: text('provider_id').notNull(),
