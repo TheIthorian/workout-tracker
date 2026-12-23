@@ -113,8 +113,8 @@ export default function RoutinesListPage(): JSX.Element {
                     <LoadingState label="Loading routines…" />
                 ) : hasNoRoutinesAtAll ? (
                     <EmptyState
-                        title="Build your first routine"
-                        description="Pick the exercises you do together and set targets for each. Starting a workout from a routine is one tap."
+                        title="Create your first routine"
+                        description="Add the exercises you train together and set targets for each."
                         actionLabel="New routine"
                         onAction={openCreateDialog}
                     />
@@ -164,7 +164,7 @@ export default function RoutinesListPage(): JSX.Element {
                 <DialogContent>
                     <DialogHeader>
                         <DialogTitle>New routine</DialogTitle>
-                        <DialogDescription>You’ll add exercises next.</DialogDescription>
+                        <DialogDescription>You can add exercises next.</DialogDescription>
                     </DialogHeader>
                     <div className="space-y-2">
                         <Label htmlFor="routine-name">Name</Label>

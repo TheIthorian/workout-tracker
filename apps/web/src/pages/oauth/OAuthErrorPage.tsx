@@ -28,8 +28,8 @@ export default function OAuthErrorPage(): JSX.Element {
                     </CardTitle>
                     <CardDescription>
                         {error === UNSUPPORTED_CLIENT
-                            ? 'An app has to identify itself with a public metadata document, and this one did not.'
-                            : 'The app sent a request this server could not accept.'}
+                            ? 'The app must identify itself with a public metadata document, but this one did not.'
+                            : 'The app sent a request that can’t be accepted.'}
                     </CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-4">

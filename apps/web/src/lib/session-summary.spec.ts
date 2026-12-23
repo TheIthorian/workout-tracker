@@ -23,7 +23,7 @@ describe('buildSessionSummary', () => {
 
         expect(summary).toBe(
             [
-                `Push day — ${formatDate('2026-09-17T10:00:00.000Z')}`,
+                `Push day, ${formatDate('2026-09-17T10:00:00.000Z')}`,
                 'Status: completed',
                 'Duration: 60 min',
                 'Working sets: 1 of 3',
@@ -76,7 +76,7 @@ describe('buildSessionSummary', () => {
     });
 
     it('says so when nothing was logged', () => {
-        expect(buildSessionSummary(makeSession({ exercises: [] }))).toContain('No exercises logged.');
+        expect(buildSessionSummary(makeSession({ exercises: [] }))).toContain('No exercises logged');
     });
 });
 

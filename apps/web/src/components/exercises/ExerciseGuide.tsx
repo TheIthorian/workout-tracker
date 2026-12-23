@@ -15,8 +15,8 @@ export function ExerciseGuide({ exercise }: { exercise: ExerciseDetail }): JSX.E
                 <h2 className="text-2xl">No guide yet</h2>
                 <p className="mx-auto mt-2 max-w-sm text-muted-foreground">
                     {exercise.isCatalog
-                        ? 'There aren’t any technique notes for this exercise yet.'
-                        : 'Choose Edit guide to add your setup, helpful cues, and a reference for your next session.'}
+                        ? 'There are no guide notes for this exercise yet.'
+                        : 'Choose Edit guide to add setup, cues and reference links.'}
                 </p>
             </div>
         );
@@ -67,7 +67,7 @@ export function ExerciseGuide({ exercise }: { exercise: ExerciseDetail }): JSX.E
             )}
             {exercise.links.length > 0 && (
                 <section>
-                    <h2 className="mb-3 text-2xl">See it in action</h2>
+                    <h2 className="mb-3 text-2xl">Reference links</h2>
                     <ul className="space-y-2">
                         {exercise.links.map((link) => (
                             <li key={link.id}>

@@ -290,7 +290,7 @@ export default function RoutineDetailPage(): JSX.Element {
                     {routine.exercises.length === 0 ? (
                         <EmptyState
                             title="No exercises yet"
-                            description="Add the movements this routine is made of. You can drag them into order and set targets for each."
+                            description="Add exercises, put them in order and set targets for each."
                             actionLabel="Add exercise"
                             onAction={() => setPickerOpen(true)}
                         />

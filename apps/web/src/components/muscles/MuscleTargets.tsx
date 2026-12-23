@@ -55,7 +55,7 @@ export function MuscleTargets({
                     />
                 </Suspense>
                 <div className="space-y-5">
-                    <MuscleList label="Main" muscles={main} />
+                    <MuscleList label="Main muscles" muscles={main} />
                     <MuscleList label="Also worked" muscles={also} variant="outline" />
                 </div>
             </div>
@@ -107,5 +107,5 @@ function describePart({
 
     if (worked.length === 0) return labels;
 
-    return `${labels} — ${worked.every((muscle) => main.includes(muscle)) ? 'main' : 'also worked'}`;
+    return `${labels}: ${worked.every((muscle) => main.includes(muscle)) ? 'main' : 'also worked'}`;
 }

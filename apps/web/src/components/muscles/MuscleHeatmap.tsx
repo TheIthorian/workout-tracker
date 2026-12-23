@@ -45,7 +45,7 @@ export function MuscleHeatmap({ workspaceId, className }: { workspaceId: string;
                 <LoadingState label="Loading…" />
             ) : isError ? (
                 <EmptyState
-                    title="Your heatmap couldn’t load"
+                    title="Couldn’t load muscle history"
                     description="Check your connection and try again."
                     actionLabel="Try again"
                     onAction={() => void refetch()}
@@ -53,8 +53,8 @@ export function MuscleHeatmap({ workspaceId, className }: { workspaceId: string;
             ) : data === undefined || data.muscles.length === 0 ? (
                 <p className="mt-6 text-sm text-muted-foreground">
                     {data && data.totalSets > 0
-                        ? 'None of the exercises you trained have muscles tagged yet. Tag them on their exercise pages to see them here.'
-                        : 'No finished workouts in this period.'}
+                        ? 'The exercises in your workouts have no muscle tags yet. Add them on each exercise page to see them here.'
+                        : 'No finished workouts in this period yet.'}
                 </p>
             ) : (
                 <>
@@ -108,7 +108,7 @@ function ExerciseBreakdown({ exercises }: { exercises: MuscleVolumeExercise[] })
 
     return (
         <details className="surface mt-8 px-6 py-3">
-            <summary className="min-h-11 py-2.5 font-semibold">By exercise</summary>
+            <summary className="min-h-11 py-2.5 font-semibold">Exercises trained</summary>
             <ul className="pb-3">
                 {exercises.map((exercise) => (
                     <li key={exercise.exerciseId} className="flex items-baseline justify-between gap-3">
@@ -145,9 +145,9 @@ function describePart({ parts, muscles }: { parts: MuscleGroup[]; muscles: Muscl
         .map((muscle) => muscles.find((entry) => entry.muscle === muscle))
         .filter((entry): entry is MuscleVolumeEntry => entry !== undefined);
 
-    if (trained.length === 0) return `${parts.map((muscle) => MUSCLE_META[muscle].label).join(' / ')} — nothing yet`;
+    if (trained.length === 0) return `${parts.map((muscle) => MUSCLE_META[muscle].label).join(' / ')}: nothing yet`;
 
-    return trained.map((entry) => `${MUSCLE_META[entry.muscle].label} — ${formatSets(entry.weightedSets)}`).join(' · ');
+    return trained.map((entry) => `${MUSCLE_META[entry.muscle].label}: ${formatSets(entry.weightedSets)}`).join(', ');
 }
 
 /** Weighted sets are halves at worst, so one decimal is enough and a whole number stays whole. */

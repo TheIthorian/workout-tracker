@@ -80,7 +80,7 @@ export default function ExerciseDetailPage(): JSX.Element {
         return (
             <div className="page-shell">
                 <EmptyState
-                    title="This exercise couldn’t load"
+                    title="Couldn’t load exercise"
                     description="Check your connection and try again."
                     actionLabel="Try again"
                     onAction={() => void refetch()}
@@ -218,8 +218,8 @@ export default function ExerciseDetailPage(): JSX.Element {
                 <div className="mt-8 flex flex-wrap items-center justify-between gap-3">
                     <p className="text-sm text-muted-foreground">
                         {exercise.archivedAt
-                            ? 'This exercise is archived. Your guide and past workouts are safe.'
-                            : 'Keep your library focused. Archived exercises keep their history.'}
+                            ? 'This exercise is archived. Its guide and workout history are unchanged.'
+                            : 'Archive exercises you’re not using. Their guides and workout history stay available.'}
                     </p>
                     <Button variant="ghost" className="text-muted-foreground" onClick={() => setArchiveOpen(true)}>
                         {exercise.archivedAt ? <RotateCcw /> : <Archive />}
@@ -236,7 +236,7 @@ export default function ExerciseDetailPage(): JSX.Element {
                         <DialogDescription>
                             {exercise.archivedAt
                                 ? 'It will appear in your library again.'
-                                : 'It will be hidden from your active library. Your guide and workout history stay safe, and you can restore it anytime.'}
+                                : 'It will be hidden from your active library. Its guide and workout history stay available, and you can restore it at any time.'}
                         </DialogDescription>
                     </DialogHeader>
                     <DialogFooter>
@@ -284,7 +284,9 @@ export default function ExerciseDetailPage(): JSX.Element {
                 {isHistoryLoading ? (
                     <p className="mt-3 text-sm text-muted-foreground">Loading workout history…</p>
                 ) : (history?.data.length ?? 0) === 0 ? (
-                    <p className="mt-3 text-sm text-muted-foreground">No completed workouts for this exercise yet.</p>
+                    <p className="mt-3 text-sm text-muted-foreground">
+                        Finish a workout with this exercise to see it here.
+                    </p>
                 ) : (
                     <ul className="surface mt-4 p-3">
                         {history?.data.slice(0, RECENT_WORKOUTS_SHOWN).map((appearance) => (

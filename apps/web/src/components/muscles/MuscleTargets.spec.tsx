@@ -16,7 +16,7 @@ describe('MuscleTargets', () => {
         );
         const scope = within(container);
 
-        expect(scope.getByText('Main')).toBeDefined();
+        expect(scope.getByText('Main muscles')).toBeDefined();
         expect(scope.getByText('Also worked')).toBeDefined();
         expect(await scope.findByLabelText(/Front view/)).toBeDefined();
     });

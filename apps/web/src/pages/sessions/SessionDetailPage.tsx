@@ -130,7 +130,7 @@ export default function SessionDetailPage(): JSX.Element {
             {
                 onSuccess: () => {
                     setCompleteOpen(false);
-                    toast({ title: 'Workout complete' });
+                    toast({ title: 'Workout finished' });
                     navigate('/history');
                 },
                 onError: (error) =>
@@ -153,7 +153,7 @@ export default function SessionDetailPage(): JSX.Element {
         try {
             await navigator.clipboard.writeText(buildSessionSummary(session));
 
-            toast({ title: 'Summary copied', description: 'Paste it into your chat with an agent.' });
+            toast({ title: 'Summary copied', description: 'Paste it into your assistant chat.' });
         } catch {
             toast({
                 title: 'Could not copy summary',
@@ -235,8 +235,10 @@ export default function SessionDetailPage(): JSX.Element {
                 <div className="min-w-0 flex-1 rounded-tl-2xl bg-card px-5 pb-48 pt-4 text-card-foreground md:rounded-2xl md:px-8 md:pb-6">
                     {session.exercises.length === 0 && !isComplete && (
                         <div className="py-6">
-                            <h2 className="text-2xl">Pick your first exercise</h2>
-                            <p className="mt-2 text-muted-foreground">Add as many as you like, whenever you like.</p>
+                            <h2 className="text-2xl">Add your first exercise</h2>
+                            <p className="mt-2 text-muted-foreground">
+                                You can add more exercises during your workout.
+                            </p>
                         </div>
                     )}
                     {session.exercises.map((exercise, index) => (
@@ -351,7 +353,7 @@ export default function SessionDetailPage(): JSX.Element {
                     <AlertDialogHeader>
                         <AlertDialogTitle>Finish workout?</AlertDialogTitle>
                         <AlertDialogDescription>
-                            Your logged sets will be saved to history. You can still correct them later.
+                            Your logged sets will go to history. You can still edit them later.
                         </AlertDialogDescription>
                     </AlertDialogHeader>
                     <AlertDialogFooter>
@@ -367,7 +369,7 @@ export default function SessionDetailPage(): JSX.Element {
                     <AlertDialogHeader>
                         <AlertDialogTitle>Abandon this workout?</AlertDialogTitle>
                         <AlertDialogDescription>
-                            This deletes the active session and its recorded sets. Completed workouts stay in history.
+                            This deletes this workout and its logged sets. Finished workouts stay in history.
                         </AlertDialogDescription>
                     </AlertDialogHeader>
                     <AlertDialogFooter>

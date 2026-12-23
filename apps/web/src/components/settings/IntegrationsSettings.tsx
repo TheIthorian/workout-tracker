@@ -98,10 +98,10 @@ export function IntegrationsSettings(): JSX.Element {
                                 />
                             </div>
                             <div className="min-w-0 flex-1">
-                                <CardTitle>Connect your tools</CardTitle>
+                                <CardTitle>Connect an assistant</CardTitle>
                                 <CardDescription className="mt-1.5">
-                                    Add this server URL in Claude, Cursor, or another MCP client. It will send you here
-                                    to sign in and approve the connection — no keys to copy or keep safe.
+                                    Add this server URL in Claude, Cursor or another MCP client. It will send you here
+                                    to sign in and approve the connection. There are no keys to copy or keep safe.
                                 </CardDescription>
                             </div>
                         </div>
@@ -128,7 +128,7 @@ export function IntegrationsSettings(): JSX.Element {
                                 </Button>
                             </div>
                             <p className="text-sm text-muted-foreground">
-                                Safe to share with an MCP client — it carries no credential of its own.
+                                Safe to share with an MCP client. It carries no credential of its own.
                             </p>
                         </div>
 
@@ -138,7 +138,7 @@ export function IntegrationsSettings(): JSX.Element {
                                 <p className="text-sm text-muted-foreground">Loading…</p>
                             ) : sortedApps.length === 0 ? (
                                 <p className="text-sm text-muted-foreground">
-                                    No apps connected yet. Add the URL above in your MCP client to get started.
+                                    No apps connected. Add the URL above in your MCP client to connect one.
                                 </p>
                             ) : (
                                 <ul className="space-y-3">
@@ -163,7 +163,7 @@ export function IntegrationsSettings(): JSX.Element {
                                                     <p className="mt-1 text-sm text-muted-foreground">
                                                         Connected {formatTimestamp(app.connectedAt)}
                                                         {app.lastUsedAt
-                                                            ? ` · Last used ${formatTimestamp(app.lastUsedAt)}`
+                                                            ? `, last used ${formatTimestamp(app.lastUsedAt)}`
                                                             : ''}
                                                     </p>
                                                 </div>

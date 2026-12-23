@@ -193,7 +193,7 @@ function SessionExerciseBody({
                     ))}
                 </ol>
             )}
-            {isReadOnly && exercise.sets.length === 0 && <p className="text-muted-foreground">No sets logged.</p>}
+            {isReadOnly && exercise.sets.length === 0 && <p className="text-muted-foreground">No sets logged</p>}
 
             <div className="flex flex-wrap gap-2">
                 <Button variant="outline" size="sm" onClick={onOpenGuide}>
@@ -207,7 +207,7 @@ function SessionExerciseBody({
                         </Button>
                         <Button variant="outline" size="sm" onClick={() => setRestOpen(true)}>
                             <Timer aria-hidden />
-                            {restSeconds > 0 ? `${formatSessionClock(restSeconds)} rest` : 'No rest timer'}
+                            {restSeconds > 0 ? `${formatSessionClock(restSeconds)} rest` : 'Rest timer off'}
                         </Button>
                         <DropdownMenu>
                             <DropdownMenuTrigger asChild>

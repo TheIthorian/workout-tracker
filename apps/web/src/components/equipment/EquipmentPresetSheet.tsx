@@ -46,12 +46,12 @@ export function EquipmentPresetSheet({
             toast({
                 title:
                     isAxiosError(error) && error.response?.status === 409
-                        ? 'You already have a preset with that name.'
-                        : 'Couldn’t save the preset. Try again.',
+                        ? 'An equipment setup already has that name.'
+                        : 'Couldn’t save the equipment setup. Try again.',
             });
         };
         const onSuccess = (): void => {
-            toast({ title: preset ? 'Preset updated' : 'Preset added' });
+            toast({ title: preset ? 'Equipment setup updated' : 'Equipment setup added' });
             onOpenChange(false);
         };
 
@@ -67,8 +67,8 @@ export function EquipmentPresetSheet({
             <SheetContent side="bottom" className="flex max-h-[90dvh] flex-col p-0 md:mx-auto md:max-w-2xl">
                 <form onSubmit={handleSubmit} className="flex min-h-0 flex-1 flex-col">
                     <SheetHeader className="px-6 pt-6 text-left">
-                        <SheetTitle>{preset ? 'Edit preset' : 'New preset'}</SheetTitle>
-                        <SheetDescription>Tap everything available in this setup.</SheetDescription>
+                        <SheetTitle>{preset ? 'Edit equipment setup' : 'New equipment setup'}</SheetTitle>
+                        <SheetDescription>Choose the equipment available in this setup.</SheetDescription>
                     </SheetHeader>
                     <div className="min-h-0 flex-1 space-y-6 overflow-y-auto px-6 py-4">
                         <div className="space-y-2">
@@ -89,7 +89,7 @@ export function EquipmentPresetSheet({
                             Cancel
                         </Button>
                         <Button type="submit" disabled={!name.trim() || isPending}>
-                            {isPending ? 'Saving…' : preset ? 'Save changes' : 'Add preset'}
+                            {isPending ? 'Saving…' : preset ? 'Save changes' : 'Add setup'}
                         </Button>
                     </SheetFooter>
                 </form>

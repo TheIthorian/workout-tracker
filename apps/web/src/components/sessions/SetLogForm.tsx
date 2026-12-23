@@ -157,7 +157,7 @@ export function SetLogForm({
                         disabled={suggestion === null}
                     >
                         <Sparkles aria-hidden />
-                        Suggest a set
+                        Use suggestion
                     </Button>
                 )}
                 <Button

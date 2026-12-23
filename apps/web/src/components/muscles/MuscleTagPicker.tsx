@@ -44,8 +44,8 @@ export function MuscleTagPicker({
     return (
         <div role="group" aria-label="Muscles worked" className="space-y-4">
             <p className="text-sm text-muted-foreground">
-                Tap once for a <span className="font-medium text-foreground">main</span> muscle, twice for one it{' '}
-                <span className="font-medium text-foreground">also works</span>, again to clear.
+                Tap once for a <span className="font-medium text-foreground">main</span> muscle, twice for an{' '}
+                <span className="font-medium text-foreground">also worked</span> muscle, then again to clear.
             </p>
             {MUSCLE_REGIONS.map(({ region, muscles }) => (
                 <div key={region}>

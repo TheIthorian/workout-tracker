@@ -26,7 +26,7 @@ export default function MarketingPage(): JSX.Element {
                 <GuideSection />
                 <AssistantSection />
                 <section className="pb-6">
-                    <h2 className="text-5xl leading-none md:text-7xl">Start with today’s workout</h2>
+                    <h2 className="text-5xl leading-none md:text-7xl">Start your next workout</h2>
                     <Button asChild size="lg" className="mt-8 w-full sm:w-auto">
                         <Link to="/register">Create your account</Link>
                     </Button>
@@ -46,9 +46,9 @@ const SPLIT_LABEL: Record<Split, string> = { [Split.Push]: 'Push', [Split.Pull]:
 
 /** What the demo suggests after each kind of day, and the reason given for it. */
 const NEXT_UP: Record<Split, { next: Split; why: string }> = {
-    [Split.Push]: { next: Split.Pull, why: 'Your back and biceps sat that one out.' },
-    [Split.Pull]: { next: Split.Legs, why: 'Your legs have rested longest.' },
-    [Split.Legs]: { next: Split.Push, why: 'Your chest, shoulders and triceps are fresh.' },
+    [Split.Push]: { next: Split.Pull, why: 'You trained push last.' },
+    [Split.Pull]: { next: Split.Legs, why: 'Your last workout was pull.' },
+    [Split.Legs]: { next: Split.Push, why: 'Legs were in your last workout.' },
 };
 
 const SPLIT_MUSCLES: Record<Split, MuscleEngagementValue> = {
@@ -75,9 +75,10 @@ function Hero(): JSX.Element {
     return (
         <section className="grid grid-cols-1 items-center gap-10 pt-6 md:grid-cols-2 md:pt-10">
             <div>
-                <h1 className="text-[clamp(3.5rem,7vw,6.25rem)] leading-[0.92]">Train what’s rested</h1>
+                <h1 className="text-[clamp(3.5rem,7vw,6.25rem)] leading-[0.92]">Know what to train</h1>
                 <p className="mt-6 max-w-md text-xl leading-snug text-muted-foreground">
-                    See which muscles are ready, start the right workout, and log every set in a tap or two.
+                    A workout tracker that suggests your next workout from the muscles you’ve trained, and makes sets
+                    quick to log.
                 </p>
                 <Button asChild size="lg" className="mt-8 w-full sm:w-auto">
                     <Link to="/register">Create your account</Link>
@@ -100,7 +101,7 @@ function Hero(): JSX.Element {
                     className="mt-6 max-h-[30rem]"
                 />
                 <p className="mt-5 text-center text-xl" aria-live="polite">
-                    <strong>Next up: {SPLIT_LABEL[next]}.</strong> {why}
+                    <strong>Next workout: a {SPLIT_LABEL[next].toLowerCase()} session.</strong> {why}
                 </p>
             </div>
         </section>
@@ -138,9 +139,9 @@ function LogDemo(): JSX.Element {
     return (
         <section className="grid grid-cols-1 items-center gap-10 md:grid-cols-2 md:gap-20">
             <div>
-                <h2 className="text-5xl leading-none md:text-6xl">Log a set, get back under the bar</h2>
+                <h2 className="text-5xl leading-none md:text-6xl">Log the set, take your rest</h2>
                 <p className="mt-5 max-w-md text-xl leading-snug text-muted-foreground">
-                    Big buttons, last time’s numbers already filled in, and a rest timer that starts itself. Try it.
+                    Try it here. Log a set and the rest timer starts.
                 </p>
             </div>
             <div>
@@ -190,10 +191,9 @@ function GuideSection(): JSX.Element {
     return (
         <section className="grid grid-cols-1 items-center gap-10 md:grid-cols-2 md:gap-20">
             <div className="md:order-2">
-                <h2 className="text-5xl leading-none md:text-6xl">Forgot how it goes? Read it mid-rest</h2>
+                <h2 className="text-5xl leading-none md:text-6xl">Check the guide mid-workout</h2>
                 <p className="mt-5 max-w-md text-xl leading-snug text-muted-foreground">
-                    Setup, cues and common mistakes open over your workout, so you never lose your place. Add your own
-                    exercises and write the notes that work for you.
+                    Open setup, cues and common mistakes over your workout. Add exercises and write your own guides.
                 </p>
             </div>
             <div className="surface p-6 md:p-8">
@@ -208,7 +208,7 @@ function GuideSection(): JSX.Element {
                 </div>
                 <h4 className="mt-6 text-xl">Cues</h4>
                 <p className="mt-1 text-lg leading-relaxed">
-                    Brace before you descend. Knees follow your toes. Drive the floor away.
+                    Brace before you descend. Let your knees track in line with your toes. Drive the floor away.
                 </p>
             </div>
         </section>
@@ -219,19 +219,18 @@ function AssistantSection(): JSX.Element {
     return (
         <section className="grid grid-cols-1 items-center gap-10 md:grid-cols-2 md:gap-20">
             <div>
-                <h2 className="text-5xl leading-none md:text-6xl">Plan it with Claude</h2>
+                <h2 className="text-5xl leading-none md:text-6xl">Create routines and log sets with Claude</h2>
                 <p className="mt-5 max-w-md text-xl leading-snug text-muted-foreground">
-                    Connect Claude, or any assistant that speaks MCP, and ask it to build a routine or log a set for
-                    you. You approve the connection, and can end it whenever you like.
+                    Connect Claude, or another compatible assistant, to create or update routines and log sets from a
+                    chat. You approve the connection and can end it at any time.
                 </p>
             </div>
             <div className="space-y-3 text-lg leading-snug">
                 <p className="ml-auto w-fit max-w-[85%] rounded-2xl bg-primary px-6 py-4 text-primary-foreground">
-                    Build me a pull day I can do with just dumbbells.
+                    Create a pull routine I can do with dumbbells.
                 </p>
                 <p className="w-fit max-w-[85%] rounded-2xl bg-card px-6 py-4 text-card-foreground">
-                    Done. Pull day has dumbbell rows, rear delt raises and curls, three sets of each. It’s in your
-                    routines now.
+                    I’ve created a pull routine with dumbbell rows, rear delt raises and curls: three sets each.
                 </p>
             </div>
         </section>

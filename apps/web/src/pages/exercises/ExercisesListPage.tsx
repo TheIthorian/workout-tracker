@@ -169,22 +169,22 @@ export default function ExercisesListPage(): JSX.Element {
                         <LoadingState label="Loading exercises…" />
                     ) : isError ? (
                         <EmptyState
-                            title="Your library couldn’t load"
-                            description="Check your connection and try again. Your exercises are still safe."
+                            title="Couldn’t load exercises"
+                            description="Check your connection and try again. Your exercises haven’t changed."
                             actionLabel="Try again"
                             onAction={() => void refetch()}
                         />
                     ) : exercises.length === 0 && muscle !== null ? (
                         <EmptyState
                             title={`No ${MUSCLE_META[muscle].label.toLowerCase()} exercises here`}
-                            description="Nothing fits this muscle along with your search and equipment."
+                            description="No exercises match this muscle, your search and your equipment setup."
                             actionLabel="Show all muscles"
                             onAction={() => setMuscle(null)}
                         />
                     ) : exercises.length === 0 && active.preset && !search ? (
                         <EmptyState
                             title={`Nothing matches your ${active.preset.name} equipment`}
-                            description="Every exercise in your library needs something this setup doesn’t have."
+                            description="Every exercise needs equipment outside this setup."
                             actionLabel="Show all equipment"
                             onAction={() => active.setActive(null)}
                         />
@@ -194,7 +194,7 @@ export default function ExercisesListPage(): JSX.Element {
                             description={
                                 search
                                     ? `Nothing matches “${search}”. Try another name or clear your search.`
-                                    : 'Add one, choose how to track it, and keep your technique notes with it.'
+                                    : 'Add an exercise, choose what to track and write its guide.'
                             }
                             actionLabel={search ? 'Clear search' : 'Add your first exercise'}
                             onAction={search ? clearSearch : openCreate}
@@ -228,7 +228,7 @@ export default function ExercisesListPage(): JSX.Element {
                 <DialogContent className="max-h-[90vh] overflow-y-auto">
                     <DialogHeader>
                         <DialogTitle>New exercise</DialogTitle>
-                        <DialogDescription>A name and a way to track it is all it needs.</DialogDescription>
+                        <DialogDescription>Name the exercise and choose what to track.</DialogDescription>
                     </DialogHeader>
                     <form onSubmit={handleCreate} className="space-y-6">
                         <div className="space-y-2">
@@ -243,7 +243,7 @@ export default function ExercisesListPage(): JSX.Element {
                             />
                         </div>
                         <fieldset>
-                            <legend className="mb-3 text-lg font-semibold">How will you track it?</legend>
+                            <legend className="mb-3 text-lg font-semibold">What will you track?</legend>
                             <div className="space-y-2">
                                 {Object.values(TrackingType).map((type) => {
                                     const { icon: Icon, label } = TRACKING_TYPE_META[type];
@@ -273,7 +273,7 @@ export default function ExercisesListPage(): JSX.Element {
                             </div>
                         </fieldset>
                         <fieldset>
-                            <legend className="mb-3 text-lg font-semibold">What does it need?</legend>
+                            <legend className="mb-3 text-lg font-semibold">Equipment needed</legend>
                             <EquipmentTileGrid
                                 value={equipment}
                                 onChange={setEquipment}

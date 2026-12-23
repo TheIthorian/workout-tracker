@@ -48,7 +48,7 @@ export default function TodayPage(): JSX.Element {
     if (active.isLoading || routinesQuery.isLoading)
         return (
             <div className="page-shell">
-                <LoadingState label="Loading your workouts…" />
+                <LoadingState label="Loading workouts…" />
             </div>
         );
 
@@ -56,7 +56,7 @@ export default function TodayPage(): JSX.Element {
         return (
             <div className="page-shell">
                 <EmptyState
-                    title="Your workouts couldn’t load"
+                    title="Couldn’t load workouts"
                     description="Check your connection and try again."
                     actionLabel="Try again"
                     onAction={() => {
@@ -131,9 +131,9 @@ export default function TodayPage(): JSX.Element {
                 )}
                 {!session && routines.length === 0 && (
                     <p className="text-sm text-muted-foreground">
-                        Do the same workout often?{' '}
+                        Do this workout often?{' '}
                         <Link to="/routines" className="font-medium text-foreground underline underline-offset-4">
-                            Save it as a routine
+                            Create a routine
                         </Link>
                         .
                     </p>
@@ -155,7 +155,7 @@ function RoutineRows({
 }): JSX.Element {
     const rows = [
         ...routines.map((routine) => ({ id: routine.id, name: routine.name, detail: routineSize(routine) })),
-        { id: EMPTY_WORKOUT, name: 'Empty workout', detail: 'Add exercises as you go' },
+        { id: EMPTY_WORKOUT, name: 'Empty workout', detail: 'Add exercises as you train' },
     ];
 
     return (
@@ -193,7 +193,7 @@ function describeSession(session: SessionDetail): TodayView {
 
     return {
         title: session.name,
-        detail: `In progress, ${loggedSets} of ${targetSets} working sets done.`,
+        detail: `${loggedSets} of ${targetSets} working sets logged.`,
         shades: sessionShades(session.exercises),
         muscles: [],
         bodyLabel: 'The body, with the muscles you have worked so far shaded',
@@ -210,7 +210,7 @@ function describeRoutine({
     if (routine === null)
         return {
             title: 'Empty workout',
-            detail: 'Start with nothing planned and add exercises as you go.',
+            detail: 'Start with nothing planned and add exercises as you train.',
             shades: {},
             muscles: [],
             bodyLabel: 'The body, with no muscles shaded yet',
@@ -223,7 +223,11 @@ function describeRoutine({
 
     return {
         title: routine.name,
-        detail: [`${routineSize(routine)}.`, isBestPick && 'Your most rested muscles.', lastDone && `${lastDone}.`]
+        detail: [
+            `${routineSize(routine)}.`,
+            isBestPick && 'Works your most rested muscles.',
+            lastDone && `${lastDone}.`,
+        ]
             .filter(Boolean)
             .join(' '),
         shades: engagementShades(routine),

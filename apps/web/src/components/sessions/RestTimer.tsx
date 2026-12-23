@@ -88,14 +88,14 @@ export function RestBar({
                 </time>
                 <Button
                     className="h-[3.25rem] bg-timer-control/20 px-4 text-timer-foreground hover:bg-timer-control/30"
-                    aria-label={`Rest ${REST_EXTEND_SECONDS} seconds longer`}
+                    aria-label={`Add ${REST_EXTEND_SECONDS} seconds to rest timer`}
                     onClick={onExtend}
                 >
                     +{REST_EXTEND_SECONDS} s
                 </Button>
                 <Button
                     className="h-[3.25rem] bg-timer-control px-5 text-timer-control-foreground hover:bg-timer-control/90"
-                    aria-label="Skip the rest"
+                    aria-label="Skip rest timer"
                     onClick={onSkip}
                 >
                     Skip

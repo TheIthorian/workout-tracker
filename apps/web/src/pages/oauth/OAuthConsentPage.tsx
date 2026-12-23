@@ -74,7 +74,7 @@ export default function OAuthConsentPage(): JSX.Element {
                     </CardTitle>
                     <CardDescription>
                         {request.previouslyApproved
-                            ? 'You have connected this app before. Approving again issues it a fresh key.'
+                            ? 'You have connected this app before. Approving again issues a new key with the same permissions.'
                             : 'Approve only if you started this from the app itself.'}
                         {user ? ` Signed in as ${user.email}.` : ''}
                     </CardDescription>
@@ -85,7 +85,7 @@ export default function OAuthConsentPage(): JSX.Element {
                             <ShieldAlert className="mt-0.5 h-5 w-5 shrink-0 text-warning" aria-hidden />
                             <p>
                                 <span className="font-bold">This app has not been verified.</span> Anyone can publish an
-                                app under any name. Check the address below is one you recognise before connecting.
+                                app under any name. Check that you recognise the address below before connecting.
                             </p>
                         </div>
                     )}
@@ -145,7 +145,7 @@ export default function OAuthConsentPage(): JSX.Element {
                     </div>
 
                     <p className="text-sm text-muted-foreground">
-                        You can disconnect this app at any time from Integrations in Settings.
+                        You can disconnect this app at any time in Settings, under Integrations.
                     </p>
                 </CardContent>
             </Card>
@@ -161,8 +161,7 @@ function ExpiredRequest(): JSX.Element {
                     <AlertTriangle className="h-9 w-9 text-destructive" aria-hidden />
                     <CardTitle className="text-2xl">This request has expired</CardTitle>
                     <CardDescription>
-                        Authorization requests are short-lived. Start the connection again from the app you were
-                        connecting.
+                        Connection requests expire quickly. Start the connection again from the app you were using.
                     </CardDescription>
                 </CardHeader>
             </Card>

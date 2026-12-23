@@ -55,7 +55,7 @@ export function ProfileSettings() {
             void refreshUser();
             toast({
                 title: 'Profile updated',
-                description: 'Your profile has been successfully updated.',
+                description: 'Your display name has been saved.',
             });
         },
     });
@@ -65,7 +65,7 @@ export function ProfileSettings() {
         onSuccess: async () => {
             toast({
                 title: 'Account deleted',
-                description: 'Your account has been successfully deleted.',
+                description: 'Your account and its data have been deleted.',
             });
             queryClient.clear();
             clearCurrentUser();
@@ -75,7 +75,7 @@ export function ProfileSettings() {
             toast({
                 variant: 'destructive',
                 title: 'Error',
-                description: error.response?.data?.detail || 'Failed to delete account. Please try again.',
+                description: error.response?.data?.detail || 'Couldn’t delete your account. Try again.',
             });
             setIsDeleteModalOpen(false);
         },
@@ -135,14 +135,14 @@ export function ProfileSettings() {
                 <Card>
                     <CardHeader>
                         <CardTitle>Account deletion</CardTitle>
-                        <CardDescription>Deleting your account is permanent and cannot be undone.</CardDescription>
+                        <CardDescription>Deleting your account is permanent.</CardDescription>
                     </CardHeader>
                     <CardContent>
                         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                             <div className="space-y-1">
                                 <p className="font-medium">Delete account</p>
                                 <p className="text-sm text-muted-foreground">
-                                    This cannot be undone. All data tied to your account will be removed.
+                                    This cannot be undone. All account data will be deleted.
                                 </p>
                             </div>
                             <Button
@@ -163,13 +163,12 @@ export function ProfileSettings() {
             <AlertDialog open={isDeleteModalOpen} onOpenChange={setIsDeleteModalOpen}>
                 <AlertDialogContent>
                     <AlertDialogHeader>
-                        <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+                        <AlertDialogTitle>Delete your account?</AlertDialogTitle>
                         <AlertDialogDescription>
-                            This action cannot be undone. This will permanently delete your account and remove your data
-                            from our servers.
+                            This cannot be undone. Your account and data will be permanently deleted.
                             {user?.email && (
                                 <span className="mt-2 block">
-                                    Please confirm by typing <strong>delete my account</strong> below.
+                                    Type <strong>delete my account</strong> to confirm.
                                 </span>
                             )}
                         </AlertDialogDescription>
@@ -192,7 +191,7 @@ export function ProfileSettings() {
                             onClick={() => deleteAccount.mutate()}
                             disabled={deleteConfirmation !== 'delete my account' || deleteAccount.isPending}
                         >
-                            {deleteAccount.isPending ? 'Deleting...' : 'Delete Account'}
+                            {deleteAccount.isPending ? 'Deleting…' : 'Delete account'}
                         </Button>
                     </AlertDialogFooter>
                 </AlertDialogContent>

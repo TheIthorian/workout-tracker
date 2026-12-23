@@ -61,7 +61,7 @@ export function UserMenu({ align = 'end', side = 'bottom' }: UserMenuProps): JSX
                 </DropdownMenuItem>
                 <DropdownMenuItem onSelect={() => void logout()}>
                     <LogOut className="mr-2 h-4 w-4" aria-hidden />
-                    Log out
+                    Sign out
                 </DropdownMenuItem>
             </DropdownMenuContent>
         </DropdownMenu>

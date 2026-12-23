@@ -75,7 +75,7 @@ export function ExercisePickerSheet({
             <SheetContent side="bottom" className="flex h-[85dvh] flex-col p-0 md:mx-auto md:max-w-2xl">
                 <SheetHeader className="px-6 pt-6 text-left">
                     <SheetTitle>Add exercise</SheetTitle>
-                    <SheetDescription>Tap to add. Search for a movement, or create one on the spot.</SheetDescription>
+                    <SheetDescription>Choose an exercise, search for one or create one here.</SheetDescription>
                 </SheetHeader>
                 <div className="relative px-6 pt-3">
                     <Search
@@ -100,7 +100,7 @@ export function ExercisePickerSheet({
                     ) : exercises.length === 0 && trimmed.length === 0 && active.preset ? (
                         <EmptyState
                             title={`Nothing matches your ${active.preset.name} equipment`}
-                            description="Switch preset or show all equipment to keep adding."
+                            description="Change equipment setup or show all equipment to add an exercise."
                             actionLabel="Show all equipment"
                             onAction={() => active.setActive(null)}
                         />

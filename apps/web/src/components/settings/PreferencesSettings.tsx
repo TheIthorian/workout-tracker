@@ -23,7 +23,7 @@ export function PreferencesSettings(): JSX.Element {
         <Card>
             <CardHeader>
                 <CardTitle>Preferences</CardTitle>
-                <CardDescription>Remembered on this device.</CardDescription>
+                <CardDescription>Saved on this device.</CardDescription>
             </CardHeader>
             <CardContent className="space-y-8">
                 <fieldset>

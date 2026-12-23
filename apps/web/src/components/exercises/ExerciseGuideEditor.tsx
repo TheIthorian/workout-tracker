@@ -271,7 +271,7 @@ export function ExerciseGuideEditor({
                                 id="guide-setup"
                                 value={setup}
                                 maxLength={4000}
-                                placeholder="Bar height, stance, grip — whatever has to be right before the first rep."
+                                placeholder="Bar height, stance and grip before the first rep."
                                 onChange={(event) => setSetup(event.target.value)}
                             />
                         </div>
@@ -291,7 +291,7 @@ export function ExerciseGuideEditor({
                                 id="guide-cues"
                                 value={cues}
                                 maxLength={4000}
-                                placeholder="The one or two things worth thinking about mid-set."
+                                placeholder="One or two points to focus on during the set."
                                 onChange={(event) => setCues(event.target.value)}
                             />
                         </div>
@@ -301,7 +301,7 @@ export function ExerciseGuideEditor({
                                 id="guide-mistakes"
                                 value={mistakes}
                                 maxLength={4000}
-                                placeholder="What tends to go wrong, so it's easy to check for."
+                                placeholder="What commonly goes wrong."
                                 onChange={(event) => setMistakes(event.target.value)}
                             />
                         </div>
@@ -408,7 +408,7 @@ export function ExerciseGuideEditor({
                 </div>
 
                 <div className="lg:sticky lg:top-28 lg:self-start">
-                    <p className="mb-2 text-sm text-muted-foreground">This is how the guide will look once saved.</p>
+                    <p className="mb-2 text-sm text-muted-foreground">This is how the saved guide will look.</p>
                     <div>
                         <ExerciseGuide exercise={previewExercise} />
                     </div>
@@ -418,7 +418,7 @@ export function ExerciseGuideEditor({
             <AlertDialog open={showDiscardDraftConfirm} onOpenChange={setShowDiscardDraftConfirm}>
                 <AlertDialogContent>
                     <AlertDialogHeader>
-                        <AlertDialogTitle>Finish your unsaved attachments?</AlertDialogTitle>
+                        <AlertDialogTitle>Finish adding attachments?</AlertDialogTitle>
                         <AlertDialogDescription>
                             An image or link still has unsaved changes. Finish it before leaving, or discard the draft.
                             Your guide text will be saved.

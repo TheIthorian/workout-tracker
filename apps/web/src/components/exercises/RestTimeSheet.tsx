@@ -40,9 +40,7 @@ export function RestTimeSheet({
             <SheetContent side="bottom" className="md:mx-auto md:max-w-md">
                 <SheetHeader className="text-left">
                     <SheetTitle>Rest between sets</SheetTitle>
-                    <SheetDescription>
-                        {exerciseName}. Applies every time you train it, in any routine.
-                    </SheetDescription>
+                    <SheetDescription>{exerciseName}. Used whenever you train this exercise.</SheetDescription>
                 </SheetHeader>
                 <div className="mt-6 space-y-4">
                     <StepperField

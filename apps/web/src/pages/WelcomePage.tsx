@@ -73,8 +73,8 @@ export default function WelcomePage(): JSX.Element {
                 <div className="mt-8">
                     <h1 className="page-title">What do you train with?</h1>
                     <p className="mt-4 text-lg leading-snug text-muted-foreground">
-                        Tap everything you have. We’ll hide exercises that need gear you don’t. You can add more setups
-                        later, like a home and a gym.
+                        Choose the equipment you have. Exercises needing other equipment will be hidden. Add more
+                        equipment setups later, such as home and gym.
                     </p>
                 </div>
                 <div className="mt-8 space-y-2">
@@ -93,7 +93,7 @@ export default function WelcomePage(): JSX.Element {
                         disabled={busy}
                         aria-label="Equipment you have"
                     />
-                    <p className="mt-3 text-sm text-muted-foreground">Nothing selected means bodyweight only.</p>
+                    <p className="mt-3 text-sm text-muted-foreground">Choose no equipment for bodyweight only.</p>
                 </div>
                 <div className="mt-auto flex flex-col gap-3 pt-8">
                     <Button type="submit" size="lg" disabled={!name.trim() || busy}>

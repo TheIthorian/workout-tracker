@@ -41,7 +41,7 @@ export function StartWorkoutButton({
                 <span
                     className="inline-flex"
                     tabIndex={0}
-                    onClick={() => toast({ title: 'Not just yet', description: message })}
+                    onClick={() => toast({ title: 'Can’t start workout', description: message })}
                 >
                     {button}
                 </span>

@@ -40,7 +40,7 @@ export function ExerciseProgress({
         return (
             <EmptyState
                 title="No progress to chart yet"
-                description="Finish a workout with this exercise and your numbers will start showing up here."
+                description="Finish a workout with this exercise to see your progress here."
             />
         );
     }
@@ -128,7 +128,7 @@ function buildSeries({
                   {
                       key: 'weight',
                       title: 'Heaviest set',
-                      description: 'Top working-set weight each workout',
+                      description: 'Heaviest working set each workout',
                       points: collect((entry) => best(workingSets(entry).map((set) => set.weightKg))),
                       format: (value) => `${round(value)} kg`,
                   },

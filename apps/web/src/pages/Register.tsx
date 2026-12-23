@@ -33,8 +33,8 @@ export default function Register(): JSX.Element {
             await register(email, password, displayName || undefined);
             capture(analyticsEvents.userRegistered, { has_display_name: !!displayName.trim() });
             toast({
-                title: 'Your account is ready',
-                description: 'Sign in to start your first workout.',
+                title: 'Account created',
+                description: 'Sign in to start a workout.',
             });
             navigate(buildAuthPath('/login', returnUrl), { replace: true, state: from ? { from } : undefined });
         } catch {
