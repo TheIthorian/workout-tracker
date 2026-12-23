@@ -383,7 +383,8 @@ reimplementing request validation or error mapping.
   someone would otherwise reintroduce. Keep it to a line or two — if a comment needs a paragraph,
   the reasoning belongs in the spec or the commit message. Never write a comment that describes or
   justifies the change being made; a reader who never saw the diff gains nothing from it. That
-  reasoning goes in the PR description. The same goes for design rationale — why a class is plain
+  reasoning goes on the PR: as an inline review comment on the line it explains, or in the PR
+  description when it covers the whole change. The same goes for design rationale — why a class is plain
   rather than decorated, why a type is an alias rather than a wrapper, why a package is laid out as
   it is. It reads as a defence of a decision to a reviewer who is no longer there. Put it in the
   PR, or in the package README if it is a standing convention.
