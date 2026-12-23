@@ -31,14 +31,14 @@
         "@nestjs/config": "4.0.4",
         "@nestjs/core": "11.1.28",
         "@nestjs/platform-fastify": "11.2.4",
-        "better-auth": "1.7.1",
+        "better-auth": "1.7.31",
         "dotenv": "17.4.2",
         "drizzle-orm": "0.45.2",
-        "fastify": "5.12.6",
-        "joi": "18.3.1",
+        "fastify": "5.12.10",
+        "joi": "18.3.2",
         "reflect-metadata": "0.2.2",
         "rxjs": "7.8.2",
-        "zod": "4.4.3"
+        "zod": "4.6.7"
     },
     "devDependencies": {
         "@app/domain": "workspace:*",
@@ -46,10 +46,10 @@
         "@aws-sdk/client-s3": "3.1115.0",
         "@nestjs/testing": "11.1.28",
         "@types/node": "26.2.0",
-        "concurrently": "10.0.5",
+        "concurrently": "10.1.0",
         "pino": "10.3.1",
         "typescript": "6.0.3",
         "unplugin-swc": "1.5.11",
-        "vitest": "4.1.11"
+        "vitest": "4.1.12"
     }
 }

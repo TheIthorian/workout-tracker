@@ -1,4 +1,5 @@
-import { defineConfig, loadEnv } from 'vite';
+import { loadEnv } from 'vite';
+import { defineConfig } from 'vitest/config';
 import react from '@vitejs/plugin-react-swc';
 import path from 'path';
 import type { Plugin } from 'vite';
@@ -45,6 +46,10 @@ export default defineConfig(({ mode }) => {
                     },
                 },
             },
+        },
+        test: {
+            // Accessible-role queries are slow in jsdom, and CI runs every package's suite at once.
+            testTimeout: 30_000,
         },
         plugins: [react(), siteOriginHtmlPlugin({ siteOrigin })],
         resolve: {
