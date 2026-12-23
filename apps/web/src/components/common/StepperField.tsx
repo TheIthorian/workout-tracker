@@ -124,7 +124,7 @@ export function StepperField({
                     <Minus className="h-5 w-5" aria-hidden />
                 </Button>
                 {format ? (
-                    <output className="flex h-[3.125rem] min-w-0 flex-1 items-center justify-center text-[2.25rem] font-bold leading-none tabular-nums">
+                    <output className="flex h-[3.125rem] min-w-0 flex-1 items-center justify-center text-[1.625rem] font-bold min-[360px]:text-[2.25rem] leading-none tabular-nums">
                         {value === null ? '—' : format(value)}
                     </output>
                 ) : (
@@ -141,7 +141,7 @@ export function StepperField({
                             setDraft(event.target.value);
                             onChange(parseNumber(event.target.value));
                         }}
-                        className="no-spinner h-[3.125rem] min-w-0 flex-1 bg-transparent px-0 text-center text-[2.25rem] font-bold leading-none tabular-nums"
+                        className="no-spinner h-[3.125rem] min-w-0 flex-1 bg-transparent px-0 text-center text-[1.625rem] font-bold min-[360px]:text-[2.25rem] leading-none tabular-nums"
                     />
                 )}
                 <Button

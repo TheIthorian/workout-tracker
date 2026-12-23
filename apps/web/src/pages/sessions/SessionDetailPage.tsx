@@ -143,7 +143,7 @@ export default function SessionDetailPage(): JSX.Element {
             onSuccess: () => {
                 setAbandonOpen(false);
                 toast({ title: 'Workout abandoned' });
-                navigate('/today');
+                navigate('/');
             },
             onError: (error) =>
                 toast({ title: 'Could not abandon workout', description: error.message, variant: 'destructive' }),

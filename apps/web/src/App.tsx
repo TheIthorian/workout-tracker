@@ -1,7 +1,14 @@
 import { StrictMode, Suspense, lazy, type ReactNode } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { PostHogProvider } from '@posthog/react';
-import { createBrowserRouter, createRoutesFromElements, Outlet, Route, RouterProvider } from 'react-router-dom';
+import {
+    createBrowserRouter,
+    createRoutesFromElements,
+    Navigate,
+    Outlet,
+    Route,
+    RouterProvider,
+} from 'react-router-dom';
 import { AnalyticsBridge } from '@/components/AnalyticsBridge';
 import { FullPageSpinner } from '@/components/FullPageSpinner';
 import { HomeRoute } from '@/components/HomeRoute';
@@ -110,7 +117,7 @@ const router = createBrowserRouter(
                 }
             >
                 <Route index element={<TodayPage />} />
-                <Route path="today" element={<TodayPage />} />
+                <Route path="today" element={<Navigate to="/" replace />} />
                 <Route path="routines" element={<RoutinesListPage />} />
                 <Route path="routines/:routineId" element={<RoutineDetailPage />} />
                 <Route path="exercises" element={<ExercisesListPage />} />

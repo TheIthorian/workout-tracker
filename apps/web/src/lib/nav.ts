@@ -8,7 +8,7 @@ export type NavItem = {
 /** Primary destinations shared by desktop and mobile navigation. */
 export function appNavItems(): NavItem[] {
     return [
-        { to: '/today', label: 'Today', end: true },
+        { to: '/', label: 'Today', end: true },
         { to: '/routines', label: 'Routines', end: false },
         { to: '/exercises', label: 'Exercises', end: false },
         { to: '/history', label: 'History', end: false },

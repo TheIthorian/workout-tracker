@@ -47,7 +47,7 @@ export function MuscleTargets({
     return (
         <section className={cn('surface p-6', className)} aria-label="Muscles worked">
             <h2 className="text-2xl">Muscles worked</h2>
-            <div className="mt-5 grid items-start gap-7 lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)]">
+            <div className="mt-5 grid grid-cols-1 items-start gap-7 lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)]">
                 <Suspense fallback={<div className="h-72" aria-hidden />}>
                     <BodyDiagram
                         shades={engagementShades(muscles)}

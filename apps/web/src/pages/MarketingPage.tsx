@@ -73,7 +73,7 @@ function Hero(): JSX.Element {
     const shades = engagementShades(muscles);
 
     return (
-        <section className="grid items-center gap-10 pt-6 md:grid-cols-2 md:pt-10">
+        <section className="grid grid-cols-1 items-center gap-10 pt-6 md:grid-cols-2 md:pt-10">
             <div>
                 <h1 className="text-[clamp(3.5rem,7vw,6.25rem)] leading-[0.92]">Train what’s rested</h1>
                 <p className="mt-6 max-w-md text-xl leading-snug text-muted-foreground">
@@ -136,7 +136,7 @@ function LogDemo(): JSX.Element {
     };
 
     return (
-        <section className="grid items-center gap-10 md:grid-cols-2 md:gap-20">
+        <section className="grid grid-cols-1 items-center gap-10 md:grid-cols-2 md:gap-20">
             <div>
                 <h2 className="text-5xl leading-none md:text-6xl">Log a set, get back under the bar</h2>
                 <p className="mt-5 max-w-md text-xl leading-snug text-muted-foreground">
@@ -188,7 +188,7 @@ const SQUAT_SHADES: MuscleShades = engagementShades({
 
 function GuideSection(): JSX.Element {
     return (
-        <section className="grid items-center gap-10 md:grid-cols-2 md:gap-20">
+        <section className="grid grid-cols-1 items-center gap-10 md:grid-cols-2 md:gap-20">
             <div className="md:order-2">
                 <h2 className="text-5xl leading-none md:text-6xl">Forgot how it goes? Read it mid-rest</h2>
                 <p className="mt-5 max-w-md text-xl leading-snug text-muted-foreground">
@@ -217,7 +217,7 @@ function GuideSection(): JSX.Element {
 
 function AssistantSection(): JSX.Element {
     return (
-        <section className="grid items-center gap-10 md:grid-cols-2 md:gap-20">
+        <section className="grid grid-cols-1 items-center gap-10 md:grid-cols-2 md:gap-20">
             <div>
                 <h2 className="text-5xl leading-none md:text-6xl">Plan it with Claude</h2>
                 <p className="mt-5 max-w-md text-xl leading-snug text-muted-foreground">

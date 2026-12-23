@@ -27,7 +27,9 @@ export function ExerciseGuide({ exercise }: { exercise: ExerciseDetail }): JSX.E
                     {/* One image gets the column to itself, capped so it doesn't balloon on a wide
                         screen; several share a two-up grid. Either way the image keeps its own
                         aspect ratio rather than being letterboxed into a fixed box. */}
-                    <div className={exercise.images.length === 1 ? 'max-w-3xl' : 'grid gap-4 sm:grid-cols-2'}>
+                    <div
+                        className={exercise.images.length === 1 ? 'max-w-3xl' : 'grid grid-cols-1 gap-4 sm:grid-cols-2'}
+                    >
                         {exercise.images.map((image) => (
                             <figure key={image.id}>
                                 <a

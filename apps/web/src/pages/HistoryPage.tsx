@@ -38,7 +38,7 @@ export default function HistoryPage(): JSX.Element {
                         title="No workouts yet"
                         description="Finish a workout and it will appear here."
                         actionLabel="Start a workout"
-                        onAction={() => navigate('/today')}
+                        onAction={() => navigate('/')}
                     />
                 ) : (
                     <>

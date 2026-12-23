@@ -95,7 +95,7 @@ type SessionExerciseBodyProps = {
     isSetMutating: boolean;
 };
 
-/** Recorded sets first, then the next one to log. */
+/** The next set to log first, so its button stays in reach and holds still as recorded sets build up below it. */
 function SessionExerciseBody({
     workspaceId,
     exercise,
@@ -137,49 +137,22 @@ function SessionExerciseBody({
                 <p className="text-muted-foreground">Last time {describeSet({ exercise, set: lastWorkoutSet })}</p>
             )}
 
-            <div className="flex flex-wrap gap-2">
-                <Button variant="outline" size="sm" onClick={onOpenGuide}>
-                    Guide<span className="sr-only"> for {exercise.exercise.name}</span>
-                </Button>
-                {!isReadOnly && (
-                    <>
-                        <Button variant="outline" size="sm" disabled={isUpdating} onClick={onSkip}>
-                            {isSkipped ? 'Restore' : 'Skip'}
-                            <span className="sr-only"> {exercise.exercise.name}</span>
-                        </Button>
-                        <Button variant="outline" size="sm" onClick={() => setRestOpen(true)}>
-                            <Timer aria-hidden />
-                            {restSeconds > 0 ? `${formatSessionClock(restSeconds)} rest` : 'No rest timer'}
-                        </Button>
-                        <DropdownMenu>
-                            <DropdownMenuTrigger asChild>
-                                <Button
-                                    variant="outline"
-                                    size="sm"
-                                    className="w-11 px-0"
-                                    aria-label={`Move ${exercise.exercise.name}`}
-                                >
-                                    <ArrowUpDown aria-hidden />
-                                </Button>
-                            </DropdownMenuTrigger>
-                            <DropdownMenuContent align="end">
-                                <DropdownMenuItem disabled={!canMoveUp || isUpdating} onSelect={() => onMove('up')}>
-                                    Move up
-                                </DropdownMenuItem>
-                                <DropdownMenuItem disabled={!canMoveDown || isUpdating} onSelect={() => onMove('down')}>
-                                    Move down
-                                </DropdownMenuItem>
-                            </DropdownMenuContent>
-                        </DropdownMenu>
-                    </>
-                )}
-            </div>
-
-            <EquipmentChips equipment={exercise.exercise.equipment} />
-
             {needsBaseline && canLog && <p className="rounded-xl bg-secondary px-5 py-4">{suggestion.message}</p>}
 
             {exercise.notes && <p className="whitespace-pre-line text-muted-foreground">{exercise.notes}</p>}
+
+            {canLog && (
+                <SetLogForm
+                    exercise={exercise}
+                    previousSet={previousSet}
+                    suggestion={suggestion ?? null}
+                    isPending={isLogging}
+                    onLog={onLog}
+                    onApplySuggestion={(applied) =>
+                        toast({ title: 'Suggestion applied', description: applied.message })
+                    }
+                />
+            )}
 
             {exercise.sets.length > 0 && (
                 <ol>
@@ -222,18 +195,45 @@ function SessionExerciseBody({
             )}
             {isReadOnly && exercise.sets.length === 0 && <p className="text-muted-foreground">No sets logged.</p>}
 
-            {canLog && (
-                <SetLogForm
-                    exercise={exercise}
-                    previousSet={previousSet}
-                    suggestion={suggestion ?? null}
-                    isPending={isLogging}
-                    onLog={onLog}
-                    onApplySuggestion={(applied) =>
-                        toast({ title: 'Suggestion applied', description: applied.message })
-                    }
-                />
-            )}
+            <div className="flex flex-wrap gap-2">
+                <Button variant="outline" size="sm" onClick={onOpenGuide}>
+                    Guide<span className="sr-only"> for {exercise.exercise.name}</span>
+                </Button>
+                {!isReadOnly && (
+                    <>
+                        <Button variant="outline" size="sm" disabled={isUpdating} onClick={onSkip}>
+                            {isSkipped ? 'Restore' : 'Skip'}
+                            <span className="sr-only"> {exercise.exercise.name}</span>
+                        </Button>
+                        <Button variant="outline" size="sm" onClick={() => setRestOpen(true)}>
+                            <Timer aria-hidden />
+                            {restSeconds > 0 ? `${formatSessionClock(restSeconds)} rest` : 'No rest timer'}
+                        </Button>
+                        <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                                <Button
+                                    variant="outline"
+                                    size="sm"
+                                    className="w-11 px-0"
+                                    aria-label={`Move ${exercise.exercise.name}`}
+                                >
+                                    <ArrowUpDown aria-hidden />
+                                </Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent align="end">
+                                <DropdownMenuItem disabled={!canMoveUp || isUpdating} onSelect={() => onMove('up')}>
+                                    Move up
+                                </DropdownMenuItem>
+                                <DropdownMenuItem disabled={!canMoveDown || isUpdating} onSelect={() => onMove('down')}>
+                                    Move down
+                                </DropdownMenuItem>
+                            </DropdownMenuContent>
+                        </DropdownMenu>
+                    </>
+                )}
+            </div>
+
+            <EquipmentChips equipment={exercise.exercise.equipment} />
 
             <RestTimeSheet
                 open={isRestOpen}

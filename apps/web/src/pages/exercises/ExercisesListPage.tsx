@@ -97,7 +97,7 @@ export default function ExercisesListPage(): JSX.Element {
                     New exercise
                 </Button>
             </div>
-            <div className="mt-5 grid items-start gap-x-10 lg:grid-cols-[22rem_minmax(0,1fr)]">
+            <div className="mt-5 grid grid-cols-1 items-start gap-x-10 lg:grid-cols-[22rem_minmax(0,1fr)]">
                 <div className="lg:sticky lg:top-28">
                     <div className="relative">
                         <Search

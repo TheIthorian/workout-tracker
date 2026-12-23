@@ -10,7 +10,7 @@ export function AppTopNav(): JSX.Element {
         <header className="sticky top-0 z-30 hidden shrink-0 bg-background/90 backdrop-blur-md md:block">
             <div className="mx-auto flex max-w-[88rem] items-center justify-between gap-4 px-8 py-4">
                 <Link
-                    to="/today"
+                    to="/"
                     aria-label={`${APP_NAME} home`}
                     className="rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >

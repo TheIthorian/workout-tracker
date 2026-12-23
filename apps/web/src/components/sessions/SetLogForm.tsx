@@ -104,7 +104,7 @@ export function SetLogForm({
 
     return (
         <div className="space-y-4">
-            <div className="grid gap-3 md:grid-cols-2">
+            <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
                 {exercise.trackingType === TrackingType.WeightReps && (
                     <StepperField label="Weight (kg)" value={weightKg} onChange={setWeightKg} step={WEIGHT_STEP_KG} />
                 )}
@@ -144,6 +144,9 @@ export function SetLogForm({
                     hint={<RpeHint />}
                 />
             </div>
+            <Button onClick={log} disabled={!valid || isPending} size="lg" className="w-full">
+                {isPending ? 'Logging…' : isWarmup ? 'Log warm-up' : 'Log set'}
+            </Button>
             <div className="flex flex-wrap gap-2">
                 {canSuggest && (
                     <Button
@@ -154,7 +157,7 @@ export function SetLogForm({
                         disabled={suggestion === null}
                     >
                         <Sparkles aria-hidden />
-                        Suggest my next set
+                        Suggest a set
                     </Button>
                 )}
                 <Button
@@ -168,9 +171,6 @@ export function SetLogForm({
                     Warm-up set
                 </Button>
             </div>
-            <Button onClick={log} disabled={!valid || isPending} size="lg" className="w-full">
-                {isPending ? 'Logging…' : isWarmup ? 'Log warm-up' : 'Log set'}
-            </Button>
         </div>
     );
 }

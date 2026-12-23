@@ -89,7 +89,9 @@ function SlotRow({ slot, isSelected, onSelect, onDrop }: SlotRowProps): JSX.Elem
             >
                 <span className="flex min-w-0 flex-1 flex-col justify-center gap-1">
                     <span className="flex items-center gap-2">
-                        <span className="truncate text-lg font-semibold">{slot.exercise.name}</span>
+                        <span className="min-w-0 break-words text-lg font-semibold leading-tight">
+                            {slot.exercise.name}
+                        </span>
                         {slot.exercise.archivedAt && (
                             <Badge variant="destructive" className="shrink-0">
                                 Archived

@@ -71,7 +71,7 @@ export default function TodayPage(): JSX.Element {
     const side = busiestView(view.shades);
 
     return (
-        <div className="page-shell grid gap-x-10 md:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] md:grid-rows-[auto_1fr]">
+        <div className="page-shell grid grid-cols-1 gap-x-10 md:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] md:grid-rows-[auto_1fr]">
             <div className="md:pt-8">
                 <h1 className="break-words text-[2.75rem] font-bold leading-[0.98] md:text-[clamp(3rem,5vw,5rem)]">
                     {view.title}

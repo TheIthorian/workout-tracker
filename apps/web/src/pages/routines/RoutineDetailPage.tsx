@@ -285,7 +285,7 @@ export default function RoutineDetailPage(): JSX.Element {
                 </div>
             )}
 
-            <div className="mt-8 grid gap-8 md:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+            <div className="mt-8 grid grid-cols-1 gap-8 md:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
                 <section>
                     {routine.exercises.length === 0 ? (
                         <EmptyState

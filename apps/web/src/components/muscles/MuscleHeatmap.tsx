@@ -60,7 +60,7 @@ export function MuscleHeatmap({ workspaceId, className }: { workspaceId: string;
                 <>
                     {/* Map and ranking side by side on a wide screen: they are two readings of one
                         set of numbers, and comparing a shape to its row is the point. */}
-                    <div className="mt-6 grid items-center gap-8 md:grid-cols-2">
+                    <div className="mt-6 grid grid-cols-1 items-center gap-8 md:grid-cols-2">
                         <div>
                             <BodyDiagram
                                 shades={shadesFrom(data.muscles)}

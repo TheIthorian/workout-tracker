@@ -138,7 +138,7 @@ function renderForm({
         </TooltipProvider>,
     );
     const scope = within(container);
-    const suggestName = 'Suggest my next set';
+    const suggestName = 'Suggest a set';
 
     return {
         rpeInput: () => scope.getByRole<HTMLInputElement>('spinbutton', { name: 'RPE' }),
