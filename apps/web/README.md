@@ -21,6 +21,13 @@ pnpm --filter @app/web build
 pnpm --filter @app/web preview
 ```
 
+## Installed app
+
+`vite-plugin-pwa` (configured in `vite.config.ts`) emits the web app manifest and a service worker.
+The worker precaches the app shell only, never API responses, so the app opens without a connection
+but its data does not. A new release waits for the user to accept a reload. `vite dev` serves no
+worker; use `build` and `preview` to try it.
+
 ## Deployment
 
 Deployed to Cloudflare Pages by the `deploy-web` job in `.github/workflows/ci.yml` on every merge to
@@ -33,5 +40,6 @@ See `docs/deployment.md` for the required Cloudflare secrets and for deploying b
 ## Where to start in a new project
 
 - `src/constants.ts` — set `APP_NAME`.
-- `index.html` — title and social metadata.
+- `index.html` — title, home-screen name (`apple-mobile-web-app-title`) and social metadata.
+- `public/` — `favicon.svg`, `apple-touch-icon.png` and the `pwa-*.png` icons.
 - `wrangler.toml` — Pages project name and `API_ORIGIN`.
