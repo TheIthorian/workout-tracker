@@ -7,7 +7,7 @@ import type { AuthConfig } from './auth-options.js';
 import { AuthService } from './auth.service.js';
 import { UserProvisioningService } from './user-provisioning.service.js';
 
-const { user } = schema;
+const { account, user } = schema;
 
 let database: Awaited<ReturnType<typeof startTestDatabase>>;
 let db: Db;
@@ -128,11 +128,21 @@ describe('AuthService - sign-up disabled, sign-in unaffected', () => {
 
         // The real, non-mocked `auth.api.signInEmail`. This is the end-to-end proof that the
         // authored `account` table and `createCredentialAccount` agree with what
-        // `better-auth/dist/api/routes/sign-in.mjs` looks for - notably the `issuer` column, which
-        // the CLI's generated schema omits and whose absence makes every sign-in fail with
-        // INVALID_EMAIL_OR_PASSWORD.
+        // `better-auth/dist/api/routes/sign-in.mjs` looks for.
         const result = await authService.instance.api.signInEmail({ body: { email, password } });
         expect(result.user.email).toBe(email);
+    });
+
+    it('signInEmail succeeds for an account written while better-auth still required an issuer', async () => {
+        const authService = new AuthService({ config, userProvisioning });
+        const email = `sign-in-legacy-issuer-${Date.now()}@example.com`;
+        const password = 'a-real-password-123';
+
+        const { id } = await userProvisioning.createUser({ email, name: 'Legacy Issuer', password });
+        await db.update(account).set({ issuer: 'local:credential' }).where(eq(account.userId, id));
+
+        const result = await authService.instance.api.signInEmail({ body: { email, password } });
+        expect(result.user.id).toBe(id);
     });
 
     it('signInEmail rejects a wrong password for the same user', async () => {

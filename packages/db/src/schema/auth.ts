@@ -1,13 +1,11 @@
 import { sql } from 'drizzle-orm';
-import { boolean, foreignKey, index, pgTable, text, timestamp, unique, uniqueIndex, uuid } from 'drizzle-orm/pg-core';
+import { boolean, foreignKey, index, pgTable, text, timestamp, unique, uuid } from 'drizzle-orm/pg-core';
 
 /**
- * Better Auth's core schema (email/password + sessions), pinned to better-auth 1.7.1.
+ * Better Auth's core schema (email/password + sessions), pinned to better-auth 1.7.31.
  *
  * Derived by reading the installed `@better-auth/core` runtime source (`get-tables.mjs`'s
- * `buildAuthTables`, and `db/schema/account.mjs`) rather than from `@better-auth/cli generate` —
- * the CLI's output omits the required `account` field `issuer` and its unique index with
- * `accountId`, even though the adapter's own field table requires both.
+ * `buildAuthTables`, and `db/schema/account.mjs`).
  *
  * Regenerate with the CLI when upgrading better-auth, then diff against this file before trusting
  * the result.
@@ -64,7 +62,9 @@ export const account = pgTable(
     'account',
     {
         id: text('id').primaryKey().notNull(),
-        issuer: text('issuer').notNull(),
+        // Required by better-auth 1.7.0-1.7.2 only, and never written since. It must stay nullable:
+        // better-auth rejects every auth request when a required column is one it does not know.
+        issuer: text('issuer'),
         accountId: text('account_id').notNull(),
         providerId: text('provider_id').notNull(),
         userId: uuid('user_id').notNull(),
@@ -82,15 +82,6 @@ export const account = pgTable(
     },
     (table) => [
         index('account_userId_idx').using('btree', table.userId.asc().nullsLast().op('uuid_ops')),
-        // Required by @better-auth/core's `buildAuthTables`: the account model declares
-        // `indexes: [{ fields: ["issuer", "accountId"], unique: true }]`. Credential accounts all
-        // share the synthetic issuer "local:credential", so this pair - not accountId alone - is
-        // what disambiguates one identity provider's account from another's.
-        uniqueIndex('account_issuer_accountId_uidx').using(
-            'btree',
-            table.issuer.asc().nullsLast().op('text_ops'),
-            table.accountId.asc().nullsLast().op('text_ops'),
-        ),
         foreignKey({
             columns: [table.userId],
             foreignColumns: [user.id],

@@ -15,13 +15,13 @@
         "@app/db": "workspace:*",
         "@app/errors": "workspace:*",
         "@app/logger": "workspace:*",
-        "better-auth": "1.7.1",
+        "better-auth": "1.7.31",
         "drizzle-orm": "0.45.2"
     },
     "devDependencies": {
         "@app/tsconfig": "workspace:*",
         "@types/node": "26.2.0",
         "typescript": "6.0.3",
-        "vitest": "4.1.10"
+        "vitest": "4.1.12"
     }
 }

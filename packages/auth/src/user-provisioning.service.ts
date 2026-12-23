@@ -3,7 +3,6 @@ import { schema, withTransaction, type Db, type Tx } from '@app/db';
 import { RequestValidationError } from '@app/errors';
 import { drizzleAdapter } from 'better-auth/adapters/drizzle';
 import { hashPassword } from 'better-auth/crypto';
-import { createLocalAccountIssuer } from 'better-auth/db';
 import { AUTH_SCHEMA, buildAuthOptions, type AuthConfig } from './auth-options.js';
 
 const { workspaces, workspaceUsers } = schema;
@@ -95,16 +94,10 @@ export class UserProvisioningService {
         // `internalAdapter.linkAccount` does: calling the adapter's `create()` directly, as this
         // does, bypasses that helper, and `account.updated_at` is NOT NULL with no database
         // DEFAULT, so the adapter would omit the column and Postgres would reject the null.
-        //
-        // `issuer` likewise has no default. `sign-in.mjs` matches the credential account by
-        // `providerId === 'credential' && issuer === createLocalAccountIssuer('credential') &&
-        // accountId === user.id`; using that helper rather than the literal "local:credential"
-        // keeps this in lockstep if the scheme changes.
         await adapter.create({
             model: 'account',
             data: {
                 userId: params.userId,
-                issuer: createLocalAccountIssuer('credential'),
                 providerId: 'credential',
                 accountId: params.userId,
                 password: passwordHash,

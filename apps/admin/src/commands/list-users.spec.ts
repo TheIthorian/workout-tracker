@@ -107,7 +107,6 @@ async function insertUser(email: string): Promise<string> {
 async function insertCredential(userId: string): Promise<void> {
     await db.insert(account).values({
         id: randomUUID(),
-        issuer: 'local:credential',
         accountId: userId,
         providerId: 'credential',
         userId,
