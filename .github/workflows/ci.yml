@@ -4,6 +4,9 @@ on:
   push:
     branches: [main]
   pull_request:
+    # `ready_for_review` is not a default type. Without it, a PR leaving draft would go unchecked
+    # until its next push.
+    types: [opened, synchronize, reopened, ready_for_review]
 
 # A superseded PR run tells nobody anything, so let a new push cancel it. Pushes to main are left
 # alone: their runs gate the deploys below.
@@ -13,6 +16,8 @@ concurrency:
 
 jobs:
   build:
+    # `draft` is absent on a push to main, so this only ever skips draft PRs.
+    if: ${{ !github.event.pull_request.draft }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
@@ -79,7 +84,7 @@ jobs:
   # tries to deploy it. Nothing is pushed, tagged or run: Railway builds and probes readiness
   # itself, and a failed probe stops the deploy.
   images:
-    if: github.event_name == 'pull_request'
+    if: github.event_name == 'pull_request' && !github.event.pull_request.draft
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
