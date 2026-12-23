@@ -50,15 +50,14 @@ export function BodyFigure({
                 strokeWidth={18}
                 strokeLinejoin="round"
             />
-            <g className="stroke-[hsl(var(--skin))]" strokeWidth={5} strokeLinejoin="round">
+            <g className="stroke-[hsl(var(--skin))]" strokeWidth={3} strokeLinejoin="round">
                 <path d={art.muscles} className="fill-muscle-rest" />
                 {art.parts.map(({ slug, d }) => (
                     <g key={slug} data-part={slug}>
                         <path
                             d={d}
-                            className="transition-[fill-opacity] duration-500"
-                            fill="hsl(var(--muscle))"
-                            fillOpacity={shadeOf({ slug, shades })}
+                            className="transition-[fill] duration-500"
+                            style={{ fill: fillFor({ slug, shades }) }}
                         />
                     </g>
                 ))}
@@ -82,10 +81,14 @@ function joinPaths(view: BodyViewName): Artwork {
 
 /**
  * A shape takes the warmest shade of the muscles sharing it. A shaded muscle starts well above zero,
- * so the least trained muscle on the map is still visibly different from an untrained one.
+ * so the least trained muscle on the map is still visibly different from an untrained one. Pink is
+ * mixed with the skin because laid over the resting blue it turns mauve.
  */
-function shadeOf({ slug, shades }: { slug: string; shades: MuscleShades }): number {
+function fillFor({ slug, shades }: { slug: string; shades: MuscleShades }): string {
     const intensity = Math.max(0, ...musclesOfBodyPart(slug).map((muscle) => shades[muscle] ?? 0));
 
-    return intensity <= 0 ? 0 : Number((0.25 + 0.75 * Math.min(1, intensity)).toFixed(3));
+    if (intensity <= 0) return 'transparent';
+
+    const percent = Math.round(25 + 75 * Math.min(1, intensity));
+    return `color-mix(in srgb, hsl(var(--muscle)) ${percent}%, hsl(var(--skin)))`;
 }
