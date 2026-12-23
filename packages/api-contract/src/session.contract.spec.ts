@@ -1,4 +1,4 @@
-import { Equipment } from '@app/domain';
+import { Equipment, MuscleGroup } from '@app/domain';
 import { describe, expect, it } from 'vitest';
 import {
     patchSessionExerciseRequestSchema,
@@ -12,6 +12,8 @@ const summary = {
     name: 'Bench press',
     isCatalog: true,
     equipment: [Equipment.Barbell, Equipment.Bench],
+    primaryMuscles: [MuscleGroup.Chest],
+    secondaryMuscles: [],
     archivedAt: null,
 };
 

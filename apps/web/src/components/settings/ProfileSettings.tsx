@@ -88,12 +88,12 @@ export function ProfileSettings() {
     return (
         <>
             <div className="space-y-6">
-                <Card className="overflow-hidden border-border/80 shadow-sm">
-                    <CardHeader className="border-b border-border/60 bg-muted/20">
-                        <CardTitle className="text-lg">Profile</CardTitle>
+                <Card>
+                    <CardHeader>
+                        <CardTitle>Profile</CardTitle>
                         <CardDescription>Your display name and sign-in email</CardDescription>
                     </CardHeader>
-                    <CardContent className="space-y-4 pt-6">
+                    <CardContent>
                         <Form {...profileForm}>
                             <form onSubmit={profileForm.handleSubmit(onProfileSubmit)} className="space-y-6">
                                 <div className="grid gap-6 sm:grid-cols-2">
@@ -118,9 +118,8 @@ export function ProfileSettings() {
                                             autoComplete="email"
                                             defaultValue={user?.email}
                                             disabled
-                                            className="bg-muted/50"
                                         />
-                                        <p className="text-xs text-muted-foreground">Email cannot be changed here.</p>
+                                        <p className="text-sm text-muted-foreground">Email cannot be changed here.</p>
                                     </FormItem>
                                 </div>
                                 <div className="flex flex-wrap items-center gap-3">
@@ -133,12 +132,12 @@ export function ProfileSettings() {
                     </CardContent>
                 </Card>
 
-                <Card className="overflow-hidden border-destructive/30 shadow-sm">
-                    <CardHeader className="border-b border-destructive/20 bg-destructive/5">
-                        <CardTitle className="text-lg text-destructive">Account deletion</CardTitle>
+                <Card>
+                    <CardHeader>
+                        <CardTitle>Account deletion</CardTitle>
                         <CardDescription>Deleting your account is permanent and cannot be undone.</CardDescription>
                     </CardHeader>
-                    <CardContent className="pt-6">
+                    <CardContent>
                         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                             <div className="space-y-1">
                                 <p className="font-medium">Delete account</p>
@@ -169,7 +168,7 @@ export function ProfileSettings() {
                             This action cannot be undone. This will permanently delete your account and remove your data
                             from our servers.
                             {user?.email && (
-                                <span className="mt-2 block rounded bg-muted p-2 text-sm">
+                                <span className="mt-2 block">
                                     Please confirm by typing <strong>delete my account</strong> below.
                                 </span>
                             )}

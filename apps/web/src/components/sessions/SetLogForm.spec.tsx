@@ -198,7 +198,15 @@ function buildExercise(): SessionExercise {
         targetWeightKg: 60,
         targetDurationSeconds: null,
         targetDistanceM: null,
-        exercise: { id: 'exercise-1', name: 'Back Squat', isCatalog: true, equipment: [], archivedAt: null },
+        exercise: {
+            id: 'exercise-1',
+            name: 'Back Squat',
+            isCatalog: true,
+            equipment: [],
+            primaryMuscles: [],
+            secondaryMuscles: [],
+            archivedAt: null,
+        },
         sets: [],
     };
 }

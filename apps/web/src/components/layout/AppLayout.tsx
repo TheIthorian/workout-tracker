@@ -12,22 +12,18 @@ export function AppLayout(): JSX.Element {
     if (currentWorkspace?.onboardingStage === OnboardingStage.Equipment) return <Navigate to="/welcome" replace />;
 
     return (
-        <div className="flex min-h-screen flex-col bg-background md:flex-row">
-            <div className="flex min-h-0 min-w-0 flex-1 flex-col">
-                <AppTopNav />
-
-                <a
-                    href="#main-content"
-                    className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-card focus:p-4"
-                >
-                    Skip to content
-                </a>
-                <main id="main-content" className="min-w-0 flex-1 pb-24 md:pb-8">
-                    <Outlet />
-                </main>
-
-                <AppBottomNav />
-            </div>
+        <div className="safe-area-pt flex min-h-dvh flex-col bg-background">
+            <a
+                href="#main-content"
+                className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-card focus:px-6 focus:py-4"
+            >
+                Skip to content
+            </a>
+            <AppTopNav />
+            <main id="main-content" className="flex min-w-0 flex-1 flex-col pb-28 md:pb-10">
+                <Outlet />
+            </main>
+            <AppBottomNav />
         </div>
     );
 }

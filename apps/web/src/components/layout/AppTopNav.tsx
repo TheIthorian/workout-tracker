@@ -1,35 +1,34 @@
 import { Link, NavLink } from 'react-router-dom';
 import { UserMenu } from '@/components/layout/UserMenu';
 import { Brand } from '@/components/layout/Brand';
+import { APP_NAME } from '@/constants';
 import { appNavItems } from '@/lib/nav';
 
-/** Persistent navigation on every screen size. */
+/** The desktop header. On a phone the tab bar does this job and the screen is left to the content. */
 export function AppTopNav(): JSX.Element {
     return (
-        <header className="sticky top-0 z-30 h-[4.5rem] shrink-0 border-b bg-background/95 backdrop-blur-md">
-            <div className="mx-auto flex h-full max-w-[1440px] items-center justify-between gap-4 px-5 md:px-8">
-                <Link to="/today" aria-label="Forma home">
+        <header className="sticky top-0 z-30 hidden shrink-0 bg-background/90 backdrop-blur-md md:block">
+            <div className="mx-auto flex max-w-[88rem] items-center justify-between gap-4 px-8 py-4">
+                <Link
+                    to="/today"
+                    aria-label={`${APP_NAME} home`}
+                    className="rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                >
                     <Brand />
                 </Link>
-                <nav aria-label="Primary navigation" className="hidden h-full items-center gap-1 md:flex">
+                <nav aria-label="Primary navigation" className="flex rounded-full bg-nav p-1.5 shadow-float">
                     {appNavItems().map((item) => (
                         <NavLink
                             key={item.to}
                             to={item.to}
                             end={item.end}
-                            className="relative flex h-full items-center gap-2 px-3 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground aria-[current=page]:text-primary aria-[current=page]:after:absolute aria-[current=page]:after:inset-x-3 aria-[current=page]:after:bottom-0 aria-[current=page]:after:h-0.5 aria-[current=page]:after:bg-primary lg:px-4"
+                            className="flex h-11 items-center rounded-full px-3.5 font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring aria-[current=page]:bg-nav-active aria-[current=page]:font-bold aria-[current=page]:text-foreground lg:px-5"
                         >
-                            <item.icon className="h-4 w-4" aria-hidden />
-                            <span className="hidden lg:inline">{item.label}</span>
-                            <span className="sr-only lg:hidden">{item.label}</span>
+                            {item.label}
                         </NavLink>
                     ))}
                 </nav>
-                <div className="flex min-w-0 items-center gap-3">
-                    <div className="hidden border-l pl-4 md:block">
-                        <UserMenu />
-                    </div>
-                </div>
+                <UserMenu />
             </div>
         </header>
     );

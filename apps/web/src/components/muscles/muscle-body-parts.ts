@@ -1,4 +1,4 @@
-import { MuscleGroup } from '@/models/muscle';
+import { MUSCLE_META, MuscleGroup } from '@/models/muscle';
 
 /**
  * Which shapes on the body map each muscle lights up, by the artwork's own part slugs.
@@ -51,6 +51,15 @@ export const INERT_BODY_PARTS: ReadonlySet<string> = new Set([
 /** The muscles that share one shape on the map, in the vocabulary's own order. */
 export function musclesOfBodyPart(slug: string): MuscleGroup[] {
     return MUSCLE_ORDERED.filter((muscle) => MUSCLE_BODY_PARTS[muscle].includes(slug));
+}
+
+/** The everyday name of a shape, where naming every muscle that shares it would be a mouthful. */
+export function bodyPartLabel(slug: string): string {
+    if (slug === 'deltoids') return 'Shoulders';
+    if (slug === 'upper-back') return 'Upper back';
+
+    const [muscle] = musclesOfBodyPart(slug);
+    return muscle === undefined ? '' : MUSCLE_META[muscle].label;
 }
 
 const MUSCLE_ORDERED = Object.values(MuscleGroup);

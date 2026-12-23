@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { Archive, ArchiveRestore, ArrowLeft, ArrowRight, Clock, Pencil, Play, Plus } from 'lucide-react';
+import { Archive, ArchiveRestore, ArrowLeft, ArrowRight, Pencil, Play, Plus } from 'lucide-react';
 import { EmptyState } from '@/components/common/EmptyState';
 import { LoadingState } from '@/components/common/LoadingState';
 import { EquipmentChips } from '@/components/equipment/EquipmentChips';
@@ -228,22 +228,18 @@ export default function RoutineDetailPage(): JSX.Element {
     );
 
     return (
-        <div className="mx-auto max-w-5xl px-4 py-6 md:px-8 md:py-10">
-            <Button variant="ghost" className="mb-6 gap-2" onClick={() => navigate('/routines')}>
-                <ArrowLeft className="h-4 w-4" aria-hidden />
-                Back to routines
+        <div className="page-shell max-w-5xl">
+            <Button variant="ghost" className="-ml-4 mb-3" onClick={() => navigate('/routines')}>
+                <ArrowLeft aria-hidden />
+                Routines
             </Button>
 
             <div className="flex flex-wrap items-start justify-between gap-4">
                 <div className="min-w-0">
-                    <h1 className="font-heading text-3xl text-foreground">{routine.name}</h1>
+                    <h1 className="page-title break-words">{routine.name}</h1>
                     {routine.description && <p className="mt-1.5 text-muted-foreground">{routine.description}</p>}
                     {estimatedDuration !== null && (
-                        <p className="mt-2 flex items-center gap-1.5 text-sm text-muted-foreground">
-                            <Clock className="h-4 w-4 shrink-0" aria-hidden />
-                            <span className="sr-only">Estimated total time:</span>
-                            {estimatedDuration}
-                        </p>
+                        <p className="mt-2 text-muted-foreground">{estimatedDuration.replace('~', 'About ')}</p>
                     )}
                     {isArchived && (
                         <Badge variant="outline" className="mt-2">
@@ -256,49 +252,34 @@ export default function RoutineDetailPage(): JSX.Element {
                         </Badge>
                     )}
                 </div>
-                <div className="flex gap-2">
+                <div className="flex w-full flex-wrap gap-2 md:w-auto">
                     <StartWorkoutButton
                         blockedReason={startBlockedReason}
                         onStart={startWorkout}
                         disabled={startSession.isPending || activeSession.isLoading}
-                        className="gap-2"
                     >
-                        <Play className="h-4 w-4" aria-hidden />
+                        <Play className="fill-current" aria-hidden />
                         {startSession.isPending ? 'Starting…' : 'Start workout'}
                     </StartWorkoutButton>
-                    <Button variant="outline" className="gap-2" onClick={openDetails}>
-                        <Pencil className="h-4 w-4" aria-hidden />
+                    <Button variant="outline" onClick={openDetails}>
+                        <Pencil aria-hidden />
                         Edit
                     </Button>
-                    <Button
-                        variant="ghost"
-                        className="gap-2"
-                        onClick={toggleArchived}
-                        disabled={updateRoutine.isPending}
-                    >
-                        {isArchived ? (
-                            <ArchiveRestore className="h-4 w-4" aria-hidden />
-                        ) : (
-                            <Archive className="h-4 w-4" aria-hidden />
-                        )}
+                    <Button variant="ghost" onClick={toggleArchived} disabled={updateRoutine.isPending}>
+                        {isArchived ? <ArchiveRestore aria-hidden /> : <Archive aria-hidden />}
                         {isArchived ? 'Restore' : 'Archive'}
                     </Button>
                 </div>
             </div>
 
             {sessionInProgress && (
-                <div className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border bg-secondary/50 p-4">
+                <div className="mt-6 flex flex-wrap items-center justify-between gap-3 surface px-6 py-4">
                     <p className="text-sm text-muted-foreground">
                         <span className="font-medium text-foreground">{sessionInProgress.name}</span> is still in
                         progress. Finish or abandon it to start another workout.
                     </p>
-                    <Button
-                        variant="outline"
-                        size="sm"
-                        className="gap-2"
-                        onClick={() => navigate(`/sessions/${sessionInProgress.id}`)}
-                    >
-                        <ArrowRight className="h-4 w-4" aria-hidden />
+                    <Button variant="outline" size="sm" onClick={() => navigate(`/sessions/${sessionInProgress.id}`)}>
+                        <ArrowRight aria-hidden />
                         Resume workout
                     </Button>
                 </div>
@@ -315,10 +296,8 @@ export default function RoutineDetailPage(): JSX.Element {
                         />
                     ) : (
                         <>
-                            <div className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-xl border bg-card p-3">
-                                <h2 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                                    What you need
-                                </h2>
+                            <div className="mb-5">
+                                <h2 className="mb-2 text-xl">What you need</h2>
                                 <EquipmentChips equipment={routineEquipment} />
                             </div>
                             <RoutineExerciseList
@@ -327,8 +306,8 @@ export default function RoutineDetailPage(): JSX.Element {
                                 onSelect={(slot) => setSelectedId(slot.id)}
                                 onReorder={handleReorder}
                             />
-                            <Button variant="outline" className="mt-4 w-full gap-2" onClick={() => setPickerOpen(true)}>
-                                <Plus className="h-4 w-4" aria-hidden />
+                            <Button variant="outline" className="mt-4 w-full" onClick={() => setPickerOpen(true)}>
+                                <Plus aria-hidden />
                                 Add exercise
                             </Button>
                         </>
@@ -336,7 +315,7 @@ export default function RoutineDetailPage(): JSX.Element {
                 </section>
 
                 {!isMobile && (
-                    <aside className="rounded-2xl border border-border bg-card p-5">
+                    <aside className="surface self-start p-6 md:sticky md:top-28">
                         {form ?? (
                             <p className="text-sm text-muted-foreground">Select an exercise to set its targets.</p>
                         )}
@@ -346,7 +325,7 @@ export default function RoutineDetailPage(): JSX.Element {
 
             {isMobile && (
                 <Sheet open={selected !== null} onOpenChange={(open) => !open && setSelectedId(null)}>
-                    <SheetContent side="bottom" className="rounded-t-2xl">
+                    <SheetContent side="bottom" className="max-h-[90dvh] overflow-y-auto">
                         <SheetHeader className="sr-only">
                             <SheetTitle>Exercise targets</SheetTitle>
                         </SheetHeader>
@@ -391,13 +370,13 @@ export default function RoutineDetailPage(): JSX.Element {
                                 onChange={(event) => setDescriptionDraft(event.target.value)}
                             />
                         </div>
-                        <div className="flex items-start justify-between gap-4 rounded-xl border p-4">
+                        <div className="flex items-start justify-between gap-4 rounded-xl bg-secondary p-5">
                             <div className="space-y-1">
                                 <Label htmlFor="routine-recommended" className="cursor-pointer">
                                     Include in recommendations
                                 </Label>
                                 <p id="routine-recommended-hint" className="text-xs text-muted-foreground">
-                                    Recommended routines can be picked for “Start a workout” on your home page.
+                                    Recommended routines can be picked for you on Today.
                                 </p>
                             </div>
                             <Switch

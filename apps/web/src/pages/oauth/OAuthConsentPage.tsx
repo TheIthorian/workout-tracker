@@ -59,14 +59,14 @@ export default function OAuthConsentPage(): JSX.Element {
             <Card>
                 <CardHeader className="space-y-3">
                     {request.verified ? (
-                        <ShieldCheck className="h-8 w-8 text-primary" aria-hidden />
+                        <ShieldCheck className="h-9 w-9 text-success" aria-hidden />
                     ) : (
-                        <ShieldAlert className="h-8 w-8 text-amber-600 dark:text-amber-500" aria-hidden />
+                        <ShieldAlert className="h-9 w-9 text-warning" aria-hidden />
                     )}
-                    <CardTitle className="flex flex-wrap items-center gap-x-2 gap-y-1 text-2xl">
+                    <CardTitle className="flex flex-wrap items-center gap-x-2 gap-y-2 text-[1.75rem]">
                         <span>Connect {request.clientName} to your training data?</span>
                         {request.verified && (
-                            <span className="inline-flex items-center gap-1 rounded-full bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary">
+                            <span className="inline-flex items-center gap-1 rounded-full bg-success-light px-3 py-1 text-xs font-medium tracking-normal text-success">
                                 <BadgeCheck className="h-3.5 w-3.5" aria-hidden />
                                 Verified
                             </span>
@@ -81,29 +81,23 @@ export default function OAuthConsentPage(): JSX.Element {
                 </CardHeader>
                 <CardContent className="space-y-6">
                     {!request.verified && (
-                        <div
-                            role="note"
-                            className="flex gap-3 rounded-lg border border-amber-500/40 bg-amber-500/10 p-3 text-sm"
-                        >
-                            <ShieldAlert
-                                className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-500"
-                                aria-hidden
-                            />
+                        <div role="note" className="flex gap-3 rounded-xl bg-warning-light p-5">
+                            <ShieldAlert className="mt-0.5 h-5 w-5 shrink-0 text-warning" aria-hidden />
                             <p>
-                                <span className="font-medium">This app has not been verified.</span> Anyone can publish
-                                an app under any name. Check the address below is one you recognise before connecting.
+                                <span className="font-bold">This app has not been verified.</span> Anyone can publish an
+                                app under any name. Check the address below is one you recognise before connecting.
                             </p>
                         </div>
                     )}
 
                     <section aria-labelledby="consent-grants" className="space-y-3">
-                        <h2 id="consent-grants" className="text-sm font-medium">
+                        <h2 id="consent-grants" className="text-lg">
                             It will be able to
                         </h2>
-                        <ul className="space-y-2 text-sm text-muted-foreground">
+                        <ul className="space-y-2">
                             {GRANTED_CAPABILITIES.map((capability) => (
                                 <li key={capability} className="flex gap-2">
-                                    <Check className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden />
+                                    <Check className="mt-0.5 h-5 w-5 shrink-0" aria-hidden />
                                     {capability}
                                 </li>
                             ))}
@@ -111,21 +105,21 @@ export default function OAuthConsentPage(): JSX.Element {
                     </section>
 
                     <section aria-labelledby="consent-destination" className="space-y-2">
-                        <h2 id="consent-destination" className="text-sm font-medium">
+                        <h2 id="consent-destination" className="text-lg">
                             You will be sent to
                         </h2>
-                        <ul className="space-y-1 text-sm">
+                        <ul className="space-y-1">
                             {request.redirectHosts.map((host) => (
-                                <li key={host} className="font-mono text-xs break-all">
+                                <li key={host} className="font-mono text-sm break-all">
                                     {host}
                                 </li>
                             ))}
                         </ul>
-                        <p className="text-xs text-muted-foreground break-all">
+                        <p className="text-sm text-muted-foreground break-all">
                             Identified by <span className="font-mono">{request.clientId}</span>
                         </p>
                         {(request.tosUri || request.policyUri) && (
-                            <p className="flex flex-wrap gap-x-4 gap-y-1 text-xs">
+                            <p className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
                                 {request.tosUri && <ExternalLink href={request.tosUri} label="Terms" />}
                                 {request.policyUri && <ExternalLink href={request.policyUri} label="Privacy" />}
                             </p>
@@ -135,7 +129,6 @@ export default function OAuthConsentPage(): JSX.Element {
                     <div className="flex flex-col gap-3">
                         <Button
                             size="lg"
-                            className="h-12"
                             disabled={decide.isPending || decided}
                             onClick={() => decide.mutate('approve')}
                         >
@@ -144,7 +137,6 @@ export default function OAuthConsentPage(): JSX.Element {
                         <Button
                             variant="ghost"
                             size="lg"
-                            className="h-12"
                             disabled={decide.isPending || decided}
                             onClick={() => decide.mutate('deny')}
                         >
@@ -152,8 +144,8 @@ export default function OAuthConsentPage(): JSX.Element {
                         </Button>
                     </div>
 
-                    <p className="text-xs text-muted-foreground">
-                        You can disconnect this app at any time from Settings → Integrations.
+                    <p className="text-sm text-muted-foreground">
+                        You can disconnect this app at any time from Integrations in Settings.
                     </p>
                 </CardContent>
             </Card>
@@ -166,7 +158,7 @@ function ExpiredRequest(): JSX.Element {
         <main className="mx-auto flex min-h-dvh w-full max-w-lg flex-col justify-center px-4 py-10">
             <Card>
                 <CardHeader className="space-y-3">
-                    <AlertTriangle className="h-8 w-8 text-destructive" aria-hidden />
+                    <AlertTriangle className="h-9 w-9 text-destructive" aria-hidden />
                     <CardTitle className="text-2xl">This request has expired</CardTitle>
                     <CardDescription>
                         Authorization requests are short-lived. Start the connection again from the app you were
@@ -187,7 +179,7 @@ function ExternalLink({ href, label }: { href: string; label: string }): JSX.Ele
             className="inline-flex items-center gap-1 underline underline-offset-4"
         >
             {label}
-            <ArrowUpRight className="h-3 w-3" aria-hidden />
+            <ArrowUpRight className="h-4 w-4" aria-hidden />
         </a>
     );
 }

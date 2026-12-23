@@ -22,7 +22,7 @@ export default function OAuthErrorPage(): JSX.Element {
         <main className="mx-auto flex min-h-dvh w-full max-w-lg flex-col justify-center px-4 py-10">
             <Card>
                 <CardHeader className="space-y-3">
-                    <ShieldX className="h-8 w-8 text-destructive" aria-hidden />
+                    <ShieldX className="h-9 w-9 text-destructive" aria-hidden />
                     <CardTitle className="text-2xl">
                         {error === UNSUPPORTED_CLIENT ? 'This app cannot connect' : 'That request was refused'}
                     </CardTitle>
@@ -35,11 +35,11 @@ export default function OAuthErrorPage(): JSX.Element {
                 <CardContent className="space-y-4">
                     {description && <p className="text-sm text-muted-foreground">{description}</p>}
                     {clientId && (
-                        <p className="text-xs text-muted-foreground break-all">
+                        <p className="text-sm text-muted-foreground break-all">
                             Client: <span className="font-mono">{clientId}</span>
                         </p>
                     )}
-                    <Button asChild size="lg" className="h-12 w-full">
+                    <Button asChild size="lg" className="w-full">
                         <Link to="/settings">Back to settings</Link>
                     </Button>
                 </CardContent>

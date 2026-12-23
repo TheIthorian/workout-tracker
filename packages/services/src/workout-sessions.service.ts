@@ -5,6 +5,7 @@ import {
     SessionExerciseSource,
     validateSetMeasurements,
     type Equipment,
+    type MuscleGroup,
     type SetMeasurements,
     type TrackingType,
 } from '@app/domain';
@@ -60,7 +61,15 @@ export type SessionExercise = SessionExerciseTargets & {
     source: SessionExerciseSource;
     trackingType: TrackingType;
     skippedAt: string | null;
-    exercise: { id: string; name: string; isCatalog: boolean; equipment: Equipment[]; archivedAt: string | null };
+    exercise: {
+        id: string;
+        name: string;
+        isCatalog: boolean;
+        equipment: Equipment[];
+        primaryMuscles: MuscleGroup[];
+        secondaryMuscles: MuscleGroup[];
+        archivedAt: string | null;
+    };
     sets: SessionSet[];
 };
 export type SessionDetail = SessionSummary & {
@@ -713,6 +722,8 @@ export class WorkoutSessionsService {
                     name: exercises.name,
                     isCatalog: sql<boolean>`${exercises.workspaceId} is null`,
                     equipment: exercises.equipment,
+                    primaryMuscles: exercises.primaryMuscles,
+                    secondaryMuscles: exercises.secondaryMuscles,
                     archivedAt: exercises.archivedAt,
                 },
             })

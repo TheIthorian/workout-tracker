@@ -1,13 +1,14 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ArrowUpRight, Check, ChevronRight, Dumbbell, Plus, Search, X } from 'lucide-react';
+import { Check, Plus, Search, X } from 'lucide-react';
 import { EmptyState } from '@/components/common/EmptyState';
-import { InfoHint } from '@/components/common/InfoHint';
 import { LoadingState } from '@/components/common/LoadingState';
 import { EquipmentFilterChip } from '@/components/equipment/EquipmentFilterChip';
 import { EquipmentTileGrid } from '@/components/equipment/EquipmentTileGrid';
+import { BodyDiagram } from '@/components/muscles/BodyDiagram';
 import { MuscleTagPicker } from '@/components/muscles/MuscleTagPicker';
-import { TrackingTypeLegendCard, TrackingTypeLegendStrip } from '@/components/exercises/TrackingTypeLegend';
+import { TrackingTypeIcon } from '@/components/exercises/TrackingTypeIcon';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
     Dialog,
@@ -26,9 +27,15 @@ import { TRACKING_TYPE_META, TrackingType, type Exercise } from '@/models/exerci
 import { useWorkspace } from '@/contexts/WorkspaceContext';
 import { useActiveEquipmentPreset } from '@/hooks/use-equipment-presets';
 import { summarizeEquipment, type Equipment } from '@/models/equipment';
-import { summarizeMuscles, type MuscleEngagementValue } from '@/models/muscle';
+import {
+    MUSCLE_META,
+    MUSCLE_ORDER,
+    summarizeMuscles,
+    type MuscleEngagementValue,
+    type MuscleGroup,
+} from '@/models/muscle';
 
-/** A paginated library with a quick search and visible, accessible creation controls. */
+/** The exercise library, narrowed by name, by muscle on the body itself, or by the equipment to hand. */
 export default function ExercisesListPage(): JSX.Element {
     const { workspaceId } = useWorkspace();
     const navigate = useNavigate();
@@ -37,6 +44,7 @@ export default function ExercisesListPage(): JSX.Element {
     const [trackingType, setTrackingType] = useState(TrackingType.WeightReps);
     const [equipment, setEquipment] = useState<Equipment[]>([]);
     const [muscles, setMuscles] = useState<MuscleEngagementValue>({ primaryMuscles: [], secondaryMuscles: [] });
+    const [muscle, setMuscle] = useState<MuscleGroup | null>(null);
     const [searchInput, setSearchInput] = useState('');
     const [search, setSearch] = useState('');
     const [includeArchived, setIncludeArchived] = useState(false);
@@ -50,6 +58,7 @@ export default function ExercisesListPage(): JSX.Element {
         search,
         includeArchived,
         equipment: active.preset?.equipment,
+        muscle: muscle ?? undefined,
     });
     const createExercise = useCreateExercise({ workspaceId });
     const exercises = data?.pages.flatMap((page) => page.data) ?? [];
@@ -72,7 +81,7 @@ export default function ExercisesListPage(): JSX.Element {
             { name: name.trim(), trackingType, equipment, ...muscles },
             {
                 onSuccess: (created) => {
-                    toast({ title: 'Exercise added. Make it yours.' });
+                    toast({ title: 'Exercise added' });
                     setCreateOpen(false);
                     navigate(`/exercises/${created.id}`);
                 },
@@ -81,32 +90,26 @@ export default function ExercisesListPage(): JSX.Element {
     };
     return (
         <div className="page-shell">
-            <div className="mb-8 flex flex-wrap items-end justify-between gap-5">
-                <div>
-                    <p className="eyebrow mb-3">Your training toolkit</p>
-                    <h1 className="page-title">
-                        Exercise library<span className="text-primary">.</span>
-                    </h1>
-                    <p className="mt-3 text-muted-foreground">Find your movement. Make every rep count.</p>
-                </div>
-                <Button onClick={openCreate} className="gap-2 rounded-xl px-5">
+            <div className="flex flex-wrap items-center justify-between gap-4">
+                <h1 className="page-title">Exercises</h1>
+                <Button onClick={openCreate}>
                     <Plus aria-hidden />
                     New exercise
                 </Button>
             </div>
-            <div className="grid items-start gap-7 lg:grid-cols-[minmax(0,1fr)_260px]">
-                <section aria-label="Exercise library" className="min-w-0">
+            <div className="mt-5 grid items-start gap-x-10 lg:grid-cols-[22rem_minmax(0,1fr)]">
+                <div className="lg:sticky lg:top-28">
                     <div className="relative">
                         <Search
-                            className="pointer-events-none absolute left-4 top-4 h-5 w-5 text-muted-foreground"
+                            className="pointer-events-none absolute left-5 top-1/2 h-5 w-5 -translate-y-1/2 text-muted-foreground"
                             aria-hidden
                         />
                         <Input
                             value={searchInput}
                             onChange={(event) => setSearchInput(event.target.value)}
-                            placeholder="Search your exercises…"
+                            placeholder="Search exercises"
                             aria-label="Search exercises"
-                            className="h-14 rounded-xl border-border bg-card pl-12 pr-14 shadow-sm"
+                            className="px-12"
                         />
                         {searchInput && (
                             <Button
@@ -120,48 +123,63 @@ export default function ExercisesListPage(): JSX.Element {
                             </Button>
                         )}
                     </div>
-                    <div className="flex flex-wrap items-center justify-between gap-3 py-4">
-                        <div className="flex items-center gap-1">
-                            <h2 className="text-sm font-semibold tracking-normal">
-                                {search ? 'Search results' : 'All exercises'}
-                                {!isLoading && !isError && (
-                                    <span className="ml-2 rounded-md bg-secondary px-2 py-1 text-xs font-medium text-muted-foreground">
-                                        {totalCount}
-                                    </span>
-                                )}
-                            </h2>
-                            <InfoHint label="What you get on an exercise page">
-                                Open any exercise for setup notes, helpful cues, and a quick refresher between sets.
-                            </InfoHint>
-                        </div>
-                        <div className="flex flex-wrap items-center justify-end gap-2">
-                            <EquipmentFilterChip
-                                preset={active.preset}
-                                presets={active.presets}
-                                onSelect={active.setActive}
-                                showManageLink
-                            />
+                    <BodyDiagram
+                        shades={muscle === null ? {} : { [muscle]: 1 }}
+                        onSelectPart={(sharing) => setMuscle(nextMuscle({ sharing, current: muscle }))}
+                        className="mx-auto mt-5 max-w-[17rem] lg:max-w-none"
+                    />
+                    <div
+                        role="group"
+                        aria-label="Filter by muscle"
+                        className="scrollbar-none -mx-5 mt-4 flex gap-2 overflow-x-auto px-5 lg:mx-0 lg:flex-wrap lg:px-0"
+                    >
+                        {MUSCLE_ORDER.map((item) => (
+                            <button
+                                key={item}
+                                type="button"
+                                aria-pressed={muscle === item}
+                                onClick={() => setMuscle(muscle === item ? null : item)}
+                                className="press min-h-11 shrink-0 rounded-full bg-track px-4 text-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring aria-pressed:bg-primary aria-pressed:text-primary-foreground"
+                            >
+                                {MUSCLE_META[item].label}
+                            </button>
+                        ))}
+                    </div>
+                </div>
+                <section aria-label="Exercise library" className="mt-5 min-w-0 lg:mt-0">
+                    <div className="mb-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+                        <EquipmentFilterChip
+                            preset={active.preset}
+                            presets={active.presets}
+                            onSelect={active.setActive}
+                            showManageLink
+                        />
+                        <div className="flex items-center gap-3">
+                            <Label htmlFor="include-archived" className="cursor-pointer py-3 text-sm">
+                                Show archived
+                            </Label>
                             <Switch
                                 id="include-archived"
                                 checked={includeArchived}
                                 onCheckedChange={setIncludeArchived}
                             />
-                            <Label
-                                htmlFor="include-archived"
-                                className="cursor-pointer py-2 text-xs text-muted-foreground"
-                            >
-                                Include archived
-                            </Label>
                         </div>
                     </div>
                     {isLoading ? (
-                        <LoadingState label="Finding your exercises…" />
+                        <LoadingState label="Loading exercises…" />
                     ) : isError ? (
                         <EmptyState
                             title="Your library couldn’t load"
                             description="Check your connection and try again. Your exercises are still safe."
                             actionLabel="Try again"
                             onAction={() => void refetch()}
+                        />
+                    ) : exercises.length === 0 && muscle !== null ? (
+                        <EmptyState
+                            title={`No ${MUSCLE_META[muscle].label.toLowerCase()} exercises here`}
+                            description="Nothing fits this muscle along with your search and equipment."
+                            actionLabel="Show all muscles"
+                            onAction={() => setMuscle(null)}
                         />
                     ) : exercises.length === 0 && active.preset && !search ? (
                         <EmptyState
@@ -172,25 +190,24 @@ export default function ExercisesListPage(): JSX.Element {
                         />
                     ) : exercises.length === 0 ? (
                         <EmptyState
-                            title={search ? 'No matching movements' : 'Your next workout starts here'}
+                            title={search ? 'No matching exercises' : 'No exercises yet'}
                             description={
                                 search
                                     ? `Nothing matches “${search}”. Try another name or clear your search.`
-                                    : 'Add an exercise you love. Choose how to track it, then keep your technique notes close at hand.'
+                                    : 'Add one, choose how to track it, and keep your technique notes with it.'
                             }
                             actionLabel={search ? 'Clear search' : 'Add your first exercise'}
                             onAction={search ? clearSearch : openCreate}
                         />
                     ) : (
                         <>
-                            <TrackingTypeLegendStrip className="mb-3 lg:hidden" />
-                            <ul className="overflow-hidden rounded-2xl border bg-card shadow-sm">
+                            <ul className="surface p-3">
                                 {exercises.map((exercise) => (
                                     <ExerciseRow key={exercise.id} exercise={exercise} />
                                 ))}
                             </ul>
                             <div className="mt-5 flex items-center justify-between gap-3">
-                                <p className="text-xs text-muted-foreground" role="status">
+                                <p className="text-sm text-muted-foreground" role="status">
                                     Showing {exercises.length} of {totalCount} exercises
                                 </p>
                                 {hasNextPage && (
@@ -206,27 +223,12 @@ export default function ExercisesListPage(): JSX.Element {
                         </>
                     )}
                 </section>
-                <aside className="space-y-5 lg:pt-0">
-                    <TrackingTypeLegendCard className="hidden lg:block" />
-                    <Link
-                        to="/routines"
-                        className="flex min-h-12 items-center justify-between px-1 text-sm font-medium text-primary"
-                    >
-                        Put your movements into a routine
-                        <ArrowUpRight className="h-4 w-4 shrink-0" aria-hidden />
-                    </Link>
-                </aside>
             </div>
             <Dialog open={isCreateOpen} onOpenChange={setCreateOpen}>
                 <DialogContent className="max-h-[90vh] overflow-y-auto">
                     <DialogHeader>
-                        <span className="exercise-icon mb-2">
-                            <Dumbbell aria-hidden />
-                        </span>
-                        <DialogTitle className="text-2xl">Add a movement</DialogTitle>
-                        <DialogDescription>
-                            A familiar name and a way to measure it. That’s all you need.
-                        </DialogDescription>
+                        <DialogTitle>New exercise</DialogTitle>
+                        <DialogDescription>A name and a way to track it is all it needs.</DialogDescription>
                     </DialogHeader>
                     <form onSubmit={handleCreate} className="space-y-6">
                         <div className="space-y-2">
@@ -241,14 +243,14 @@ export default function ExercisesListPage(): JSX.Element {
                             />
                         </div>
                         <fieldset>
-                            <legend className="mb-3 text-sm font-medium">How will you track it?</legend>
+                            <legend className="mb-3 text-lg font-semibold">How will you track it?</legend>
                             <div className="space-y-2">
                                 {Object.values(TrackingType).map((type) => {
                                     const { icon: Icon, label } = TRACKING_TYPE_META[type];
                                     return (
                                         <label
                                             key={type}
-                                            className={`flex cursor-pointer items-center gap-3 rounded-xl border p-3 transition-colors ${trackingType === type ? 'border-primary bg-primary/5' : 'hover:bg-secondary'}`}
+                                            className={`flex cursor-pointer items-center gap-3 rounded-full py-2 pl-2 pr-5 transition-colors ${trackingType === type ? 'bg-secondary' : 'hover:bg-secondary/60'}`}
                                         >
                                             <input
                                                 className="sr-only peer"
@@ -258,13 +260,10 @@ export default function ExercisesListPage(): JSX.Element {
                                                 checked={trackingType === type}
                                                 onChange={() => setTrackingType(type)}
                                             />
-                                            <span
-                                                className="exercise-icon h-10 w-10 peer-focus-visible:ring-2 peer-focus-visible:ring-ring"
-                                                data-type={type}
-                                            >
+                                            <span className="grid h-11 w-11 place-items-center rounded-full bg-segment peer-focus-visible:ring-2 peer-focus-visible:ring-ring">
                                                 <Icon className="h-5 w-5" aria-hidden />
                                             </span>
-                                            <span className="flex-1 text-sm font-medium">{label}</span>
+                                            <span className="flex-1 font-medium">{label}</span>
                                             {trackingType === type && (
                                                 <Check className="h-5 w-5 text-primary" aria-hidden />
                                             )}
@@ -274,16 +273,16 @@ export default function ExercisesListPage(): JSX.Element {
                             </div>
                         </fieldset>
                         <fieldset>
-                            <legend className="mb-3 text-sm font-medium">What does it need?</legend>
+                            <legend className="mb-3 text-lg font-semibold">What does it need?</legend>
                             <EquipmentTileGrid
                                 value={equipment}
                                 onChange={setEquipment}
                                 aria-label="Required equipment"
                             />
-                            <p className="mt-2 text-xs text-muted-foreground">Leave empty for bodyweight.</p>
+                            <p className="mt-2 text-sm text-muted-foreground">Leave empty for bodyweight.</p>
                         </fieldset>
                         <fieldset>
-                            <legend className="mb-3 text-sm font-medium">Muscles worked</legend>
+                            <legend className="mb-3 text-lg font-semibold">Muscles worked</legend>
                             <MuscleTagPicker value={muscles} onChange={setMuscles} />
                         </fieldset>
                         <DialogFooter>
@@ -292,7 +291,6 @@ export default function ExercisesListPage(): JSX.Element {
                             </Button>
                             <Button type="submit" disabled={!name.trim() || createExercise.isPending}>
                                 {createExercise.isPending ? 'Adding…' : 'Add exercise'}
-                                <Plus aria-hidden />
                             </Button>
                         </DialogFooter>
                     </form>
@@ -302,46 +300,34 @@ export default function ExercisesListPage(): JSX.Element {
     );
 }
 
+/**
+ * Tapping the body steps through the muscles drawn as one shape, then clears: a shoulder is three
+ * muscles, and picking one for the user would leave the other two out of reach from the picture.
+ */
+function nextMuscle({ sharing, current }: { sharing: MuscleGroup[]; current: MuscleGroup | null }): MuscleGroup | null {
+    const index = current === null ? -1 : sharing.indexOf(current);
+
+    return sharing[index + 1] ?? null;
+}
+
 function ExerciseRow({ exercise }: { exercise: Exercise }): JSX.Element {
-    const { label, icon: Icon } = TRACKING_TYPE_META[exercise.trackingType];
+    const detail = [
+        summarizeMuscles({ muscles: exercise.primaryMuscles }),
+        exercise.equipment.length > 0 ? summarizeEquipment(exercise.equipment) : 'Bodyweight',
+    ].filter(Boolean);
+
     return (
-        <li className="border-b last:border-0">
+        <li>
             <Link
                 to={`/exercises/${exercise.id}`}
-                className="group flex min-h-[90px] items-center gap-4 px-4 py-4 transition-colors hover:bg-secondary/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring sm:px-5"
+                className="press flex min-h-[4.25rem] items-center gap-4 rounded-xl px-3 py-2.5 hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
-                <span className="exercise-icon" data-type={exercise.trackingType}>
-                    <Icon className="h-5 w-5" strokeWidth={1.7} aria-hidden />
-                </span>
                 <span className="min-w-0 flex-1">
-                    <span className="block break-words text-[15px] font-semibold leading-snug">{exercise.name}</span>
-                    <span className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
-                        {label}
-                        {exercise.equipment.length > 0 && (
-                            <>
-                                <span aria-hidden>·</span>
-                                <span>{summarizeEquipment(exercise.equipment)}</span>
-                            </>
-                        )}
-                        {exercise.primaryMuscles.length > 0 && (
-                            <>
-                                <span aria-hidden>·</span>
-                                <span>{summarizeMuscles({ muscles: exercise.primaryMuscles })}</span>
-                            </>
-                        )}
-                        {exercise.isCatalog && (
-                            <>
-                                <span aria-hidden>·</span>
-                                <span>Forma guide</span>
-                            </>
-                        )}
-                        {exercise.archivedAt && <span className="rounded bg-secondary px-1.5 py-0.5">Archived</span>}
-                    </span>
+                    <span className="block break-words text-lg font-semibold leading-tight">{exercise.name}</span>
+                    <span className="mt-0.5 block text-sm text-muted-foreground">{detail.join(', ')}</span>
                 </span>
-                <ChevronRight
-                    className="h-4 w-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-1"
-                    aria-hidden
-                />
+                {exercise.archivedAt && <Badge variant="secondary">Archived</Badge>}
+                <TrackingTypeIcon type={exercise.trackingType} className="h-10 w-10 shrink-0" iconClassName="h-5 w-5" />
             </Link>
         </li>
     );

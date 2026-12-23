@@ -23,6 +23,7 @@ import type {
 import type { ExerciseHistoryResponse } from '@/models/session';
 import type { PaginatedResponse } from '@/models/pagination';
 import type { Equipment } from '@/models/equipment';
+import type { MuscleGroup } from '@/models/muscle';
 
 /**
  * The user's exercise library, optionally filtered by name, one page at a time.
@@ -38,17 +39,19 @@ export function useExercises({
     search,
     includeArchived = false,
     equipment,
+    muscle,
 }: {
     workspaceId: string;
     search?: string;
     includeArchived?: boolean;
     equipment?: Equipment[];
+    muscle?: MuscleGroup;
 }): UseInfiniteQueryResult<InfiniteData<PaginatedResponse<Exercise>>, Error> {
     return useInfiniteQuery({
         queryKey: [
             'exercises',
             workspaceId,
-            { search: search ?? '', includeArchived, equipment: equipment?.join(',') ?? null },
+            { search: search ?? '', includeArchived, equipment: equipment?.join(',') ?? null, muscle: muscle ?? null },
         ],
         queryFn: ({ pageParam }) =>
             exercisesApi.getAll(workspaceId, {
@@ -56,6 +59,7 @@ export function useExercises({
                 includeArchived,
                 page: pageParam,
                 equipment: equipment === undefined ? undefined : equipment.join(','),
+                muscle,
             }),
         initialPageParam: 1,
         getNextPageParam: (lastPage) => (lastPage.page < lastPage.totalPages ? lastPage.page + 1 : undefined),

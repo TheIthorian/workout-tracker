@@ -1,9 +1,16 @@
-import { estimateRemainingSessionSeconds, workingSetCount } from '@app/domain';
+import {
+    estimateRemainingSessionSeconds,
+    sessionExerciseStatus,
+    SessionExerciseStatus,
+    workingSetCount,
+} from '@app/domain';
 import { useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { BookOpen, CheckCircle2, ClipboardCopy, Clock, Plus } from 'lucide-react';
+import { ClipboardCopy, Plus } from 'lucide-react';
 import { ExerciseGuide } from '@/components/exercises/ExerciseGuide';
 import { LoadingState } from '@/components/common/LoadingState';
+import { BodyFigure } from '@/components/muscles/BodyFigure';
+import { sessionShades } from '@/components/muscles/muscle-shades';
 import { ExercisePickerSheet } from '@/components/routines/ExercisePickerSheet';
 import { RestTimer } from '@/components/sessions/RestTimer';
 import { SessionExerciseCard } from '@/components/sessions/SessionExerciseCard';
@@ -33,6 +40,7 @@ import {
     useUpdateSessionSet,
 } from '@/hooks/use-sessions';
 import { toast } from '@/hooks/use-toast';
+import { formatDate } from '@/lib/date-format';
 import { buildSessionSummary } from '@/lib/session-summary';
 import { formatEstimatedDuration } from '@/models/routine';
 import type { PatchSetRequest, SessionExercise, SessionSet } from '@/models/session';
@@ -44,6 +52,8 @@ export default function SessionDetailPage(): JSX.Element {
     const { sessionId = '' } = useParams<{ sessionId: string }>();
     const { workspaceId } = useWorkspace();
     const navigate = useNavigate();
+    // Undefined follows the workout's own order; null is everything folded away.
+    const [opened, setOpened] = useState<string | null | undefined>(undefined);
     const [isPickerOpen, setPickerOpen] = useState(false);
     const [guideExerciseId, setGuideExerciseId] = useState<string | null>(null);
     const [isCompleteOpen, setCompleteOpen] = useState(false);
@@ -181,71 +191,61 @@ export default function SessionDetailPage(): JSX.Element {
         );
     };
 
-    return (
-        <div className="mx-auto max-w-3xl px-4 py-6 md:px-8 md:py-10">
-            <div className="flex flex-wrap items-start justify-between gap-4">
-                <div>
-                    <p className="text-sm font-medium text-primary">
-                        {isComplete ? 'Completed workout' : 'Workout in progress'}
-                    </p>
-                    <h1 className="font-heading text-3xl">{session.name}</h1>
-                    <p className="mt-1 flex flex-wrap items-center gap-x-3 text-sm text-muted-foreground">
-                        <span>
-                            {session.state.progress.loggedSets} of {session.state.progress.targetSets} working sets
-                            logged
-                        </span>
-                        {remainingDuration !== null && (
-                            <span className="flex items-center gap-1">
-                                <Clock className="h-3.5 w-3.5 shrink-0" aria-hidden />
-                                <span className="sr-only">Estimated time remaining:</span>
-                                {remainingDuration} left
-                            </span>
-                        )}
-                    </p>
-                </div>
-                <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
-                    {isComplete ? (
-                        <Button variant="outline" className="gap-2" onClick={handleCopySummary}>
-                            <ClipboardCopy className="h-4 w-4" aria-hidden />
-                            Get summary
-                        </Button>
-                    ) : (
-                        <>
-                            <Button variant="ghost" onClick={() => setAbandonOpen(true)} disabled={abandon.isPending}>
-                                Abandon
-                            </Button>
-                            <Button
-                                onClick={() => setCompleteOpen(true)}
-                                disabled={!session.state.canComplete}
-                                className="flex-1 gap-2 sm:flex-none"
-                            >
-                                <CheckCircle2 className="h-4 w-4" aria-hidden />
-                                Finish workout
-                            </Button>
-                        </>
-                    )}
-                </div>
-            </div>
+    const { loggedSets, targetSets } = session.state.progress;
+    const expandedId = opened === undefined ? session.state.currentSessionExerciseId : opened;
+    const shades = sessionShades(session.exercises);
 
-            {session.exercises.length === 0 ? (
-                <div className="mt-8 rounded-2xl border border-dashed border-border bg-card p-8 text-center">
-                    <h2 className="font-heading text-xl">Start with an exercise</h2>
-                    <p className="mt-2 text-sm text-muted-foreground">
-                        Add a movement from your library to begin logging.
+    return (
+        <div className="mx-auto -mb-28 flex w-full max-w-5xl flex-1 flex-col md:mb-0 md:px-8 md:pb-24 md:pt-6">
+            <header className="flex items-center gap-3 px-5 py-4 md:px-0">
+                <div className="min-w-0 flex-1">
+                    <h1 className="break-words text-[1.875rem] leading-none md:text-5xl">{session.name}</h1>
+                    <p className="mt-1.5 text-sm text-muted-foreground md:text-base">
+                        {isComplete ? formatDate(session.startedAt) : `${loggedSets} of ${targetSets} sets`}
+                        {remainingDuration !== null && `, ${remainingDuration.replace('~', 'about ')} left`}
                     </p>
-                    <Button className="mt-4 gap-2" onClick={() => setPickerOpen(true)}>
-                        <Plus className="h-4 w-4" aria-hidden />
-                        Add exercise
-                    </Button>
                 </div>
-            ) : (
-                <div className="mt-8 space-y-4">
+                {isComplete ? (
+                    <Button variant="outline" className="shrink-0" onClick={handleCopySummary}>
+                        <ClipboardCopy aria-hidden />
+                        Copy summary
+                    </Button>
+                ) : (
+                    <Button
+                        className="shrink-0"
+                        onClick={() => setCompleteOpen(true)}
+                        disabled={!session.state.canComplete}
+                    >
+                        Finish
+                    </Button>
+                )}
+            </header>
+
+            <div className="flex flex-1 items-stretch md:gap-10">
+                <aside className="w-[5.75rem] shrink-0 px-3 md:w-60 md:px-0">
+                    <div className="sticky top-4 flex flex-col items-center gap-4 md:top-28">
+                        <BodyFigure view="front" shades={shades} className="h-auto w-full md:max-w-[10rem]" />
+                        <BodyFigure view="back" shades={shades} className="h-auto w-full md:max-w-[10rem]" />
+                        <p className="text-center text-sm font-medium leading-tight">
+                            {loggedSets} {loggedSets === 1 ? 'set' : 'sets'} done
+                        </p>
+                    </div>
+                </aside>
+
+                <div className="min-w-0 flex-1 rounded-tl-2xl bg-card px-5 pb-48 pt-4 text-card-foreground md:rounded-2xl md:px-8 md:pb-6">
+                    {session.exercises.length === 0 && !isComplete && (
+                        <div className="py-6">
+                            <h2 className="text-2xl">Pick your first exercise</h2>
+                            <p className="mt-2 text-muted-foreground">Add as many as you like, whenever you like.</p>
+                        </div>
+                    )}
                     {session.exercises.map((exercise, index) => (
                         <SessionExerciseCard
                             key={exercise.id}
                             workspaceId={workspaceId}
                             exercise={exercise}
-                            isCurrent={session.state.currentSessionExerciseId === exercise.id && !isComplete}
+                            isExpanded={isComplete || exercise.id === expandedId}
+                            onToggle={() => setOpened(exercise.id === expandedId ? null : exercise.id)}
                             isReadOnly={isComplete}
                             isLogging={
                                 logSet.isPending && logSet.variables?.variables.sessionExerciseId === exercise.id
@@ -257,6 +257,13 @@ export default function SessionDetailPage(): JSX.Element {
                                 logSet.mutate(
                                     { sessionId, variables: { sessionExerciseId: exercise.id, data } },
                                     {
+                                        // An exercise picked out of order hands back to the list's own
+                                        // order once it has all its sets.
+                                        onSuccess: (updated) => {
+                                            const logged = updated.exercises.find((item) => item.id === exercise.id);
+                                            if (logged && sessionExerciseStatus(logged) === SessionExerciseStatus.Done)
+                                                setOpened(undefined);
+                                        },
                                         onError: (error) =>
                                             toast({
                                                 title: 'Could not log set',
@@ -276,6 +283,7 @@ export default function SessionDetailPage(): JSX.Element {
                                         },
                                     },
                                     {
+                                        onSuccess: () => setOpened(undefined),
                                         onError: (error) =>
                                             toast({
                                                 title: 'Could not update exercise',
@@ -293,13 +301,27 @@ export default function SessionDetailPage(): JSX.Element {
                         />
                     ))}
                     {!isComplete && (
-                        <Button variant="outline" className="w-full gap-2" onClick={() => setPickerOpen(true)}>
-                            <Plus className="h-4 w-4" aria-hidden />
-                            Add exercise
-                        </Button>
+                        <div className="mt-4 space-y-2">
+                            <Button
+                                variant={session.exercises.length === 0 ? 'default' : 'outline'}
+                                className="w-full"
+                                onClick={() => setPickerOpen(true)}
+                            >
+                                <Plus aria-hidden />
+                                Add exercise
+                            </Button>
+                            <Button
+                                variant="ghost"
+                                className="w-full text-destructive"
+                                onClick={() => setAbandonOpen(true)}
+                                disabled={abandon.isPending}
+                            >
+                                Abandon workout
+                            </Button>
+                        </div>
                     )}
                 </div>
-            )}
+            </div>
 
             {!isComplete && <RestTimer session={session} />}
 
@@ -311,15 +333,9 @@ export default function SessionDetailPage(): JSX.Element {
                 isAdding={addExercise.isPending}
             />
             <Sheet open={guideExerciseId !== null} onOpenChange={(open) => !open && setGuideExerciseId(null)}>
-                <SheetContent
-                    side="bottom"
-                    className="max-h-[85vh] overflow-y-auto rounded-t-2xl md:mx-auto md:max-w-2xl"
-                >
+                <SheetContent side="bottom" className="max-h-[85vh] overflow-y-auto md:mx-auto md:max-w-2xl">
                     <SheetHeader>
-                        <SheetTitle className="flex items-center gap-2">
-                            <BookOpen className="h-5 w-5" aria-hidden />
-                            {guideExercise?.name ?? 'Exercise guide'}
-                        </SheetTitle>
+                        <SheetTitle>{guideExercise?.name ?? 'Exercise guide'}</SheetTitle>
                     </SheetHeader>
                     <div className="mt-6">
                         {isGuideLoading ? (

@@ -84,21 +84,21 @@ export function ExerciseImagesEditor({
         onBusyChange(busy);
     }, [busy, onBusyChange]);
     return (
-        <section className="space-y-4 border-t pt-6">
+        <section className="space-y-4 pt-2">
             <div>
-                <h3 className="text-lg">Reference images</h3>
-                <p className="mt-1 text-xs text-muted-foreground">
+                <h3 className="text-xl">Reference images</h3>
+                <p className="mt-1 text-sm text-muted-foreground">
                     JPG, PNG, or WebP, up to 10 MB. Images save separately.
                 </p>
             </div>
             {images.length > 0 && (
                 <ul className="space-y-3">
                     {images.map((image) => (
-                        <li key={image.id} className="flex items-center gap-3 rounded-xl border bg-card p-3">
+                        <li key={image.id} className="flex items-center gap-3 rounded-xl bg-card p-3">
                             <img
                                 src={image.url}
                                 alt={image.caption || 'Exercise reference'}
-                                className="h-16 w-16 rounded-lg object-cover"
+                                className="h-16 w-16 rounded-xl object-cover"
                             />
                             <div className="min-w-0 flex-1">
                                 {editing?.id === image.id ? (
@@ -153,9 +153,9 @@ export function ExerciseImagesEditor({
                     ))}
                 </ul>
             )}
-            <div className="space-y-3 rounded-xl border border-dashed bg-card p-4">
+            <div className="space-y-3 surface p-5">
                 <Label htmlFor="reference-file" className="flex items-center gap-2">
-                    <ImagePlus className="h-4 w-4 text-primary" />
+                    <ImagePlus className="h-5 w-5" />
                     Add a reference
                 </Label>
                 <Input
@@ -164,7 +164,7 @@ export function ExerciseImagesEditor({
                     type="file"
                     accept="image/jpeg,image/png,image/webp"
                     disabled={busy}
-                    className="h-auto min-h-12 py-3 text-xs file:mr-2"
+                    className="h-auto min-h-12 py-3 text-sm file:mr-2"
                     onChange={(event) => {
                         const selected = event.target.files?.[0];
                         if (!selected) {

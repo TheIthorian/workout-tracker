@@ -35,14 +35,12 @@ export function EquipmentTileGrid({
                         disabled={disabled}
                         onClick={() => toggle(item)}
                         className={cn(
-                            'relative flex min-h-[5.5rem] flex-col items-center justify-center gap-2 rounded-xl border p-3 text-sm font-medium transition-colors',
+                            'relative flex min-h-[5.5rem] flex-col items-center justify-center gap-2 rounded-xl p-3 text-sm font-medium transition-colors',
                             'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50',
-                            selected
-                                ? 'border-primary bg-primary/5 ring-1 ring-primary'
-                                : 'border-border bg-card hover:bg-secondary',
+                            selected ? 'bg-primary text-primary-foreground' : 'bg-quiet hover:bg-track',
                         )}
                     >
-                        {selected && <Check className="absolute right-2 top-2 h-4 w-4 text-primary" aria-hidden />}
+                        {selected && <Check className="absolute right-3 top-3 h-5 w-5" aria-hidden />}
                         <Icon className="h-6 w-6" aria-hidden />
                         <span className="text-center leading-tight">{label}</span>
                     </button>

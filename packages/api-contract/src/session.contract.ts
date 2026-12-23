@@ -1,4 +1,4 @@
-import { Equipment, SessionExerciseSource, TrackingType } from '@app/domain';
+import { Equipment, MuscleGroup, SessionExerciseSource, TrackingType } from '@app/domain';
 import { z } from 'zod';
 import { guidSchema, paginatedResponseSchema, paginationQuerySchema } from './primitives.js';
 
@@ -19,6 +19,8 @@ export const sessionExerciseSummarySchema = z.object({
     isCatalog: z.boolean(),
     /** What the movement needs; empty means bodyweight. */
     equipment: z.array(z.enum(Equipment)),
+    primaryMuscles: z.array(z.enum(MuscleGroup)),
+    secondaryMuscles: z.array(z.enum(MuscleGroup)),
     archivedAt: z.string().nullable(),
 });
 export const sessionExerciseResponseSchema = z.object({

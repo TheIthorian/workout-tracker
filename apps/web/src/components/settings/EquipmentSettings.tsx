@@ -47,16 +47,16 @@ export function EquipmentSettings(): JSX.Element {
     };
 
     return (
-        <Card className="shadow-none">
+        <Card>
             <CardHeader className="flex flex-row flex-wrap items-start justify-between gap-3 space-y-0">
                 <div>
-                    <CardTitle className="text-xl">My equipment</CardTitle>
+                    <CardTitle>My equipment</CardTitle>
                     <CardDescription>
                         A preset for each place you train. Pick one on the library to hide exercises you can’t do.
                     </CardDescription>
                 </div>
-                <Button className="gap-2" onClick={openCreate}>
-                    <Plus className="h-4 w-4" aria-hidden />
+                <Button onClick={openCreate}>
+                    <Plus aria-hidden />
                     Add preset
                 </Button>
             </CardHeader>
@@ -71,7 +71,7 @@ export function EquipmentSettings(): JSX.Element {
                         onAction={() => void refetch()}
                     />
                 ) : presets && presets.length > 0 ? (
-                    <ul className="divide-y">
+                    <ul>
                         {presets.map((preset) => (
                             <li key={preset.id} className="flex items-center gap-3 py-3">
                                 <div className="min-w-0 flex-1">
@@ -86,7 +86,7 @@ export function EquipmentSettings(): JSX.Element {
                                     aria-label={`Edit ${preset.name}`}
                                     onClick={() => openEdit(preset)}
                                 >
-                                    <Pencil className="h-4 w-4" aria-hidden />
+                                    <Pencil aria-hidden />
                                 </Button>
                                 <Button
                                     variant="ghost"
@@ -94,7 +94,7 @@ export function EquipmentSettings(): JSX.Element {
                                     aria-label={`Delete ${preset.name}`}
                                     onClick={() => setDeleting(preset)}
                                 >
-                                    <Trash2 className="h-4 w-4" aria-hidden />
+                                    <Trash2 aria-hidden />
                                 </Button>
                             </li>
                         ))}

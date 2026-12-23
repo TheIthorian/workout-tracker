@@ -60,15 +60,15 @@ function ProgressChart({ series }: { series: ProgressSeries }): JSX.Element {
     const config = { value: { label: series.title, color: 'hsl(var(--primary))' } } satisfies ChartConfig;
 
     return (
-        <section className="rounded-2xl border border-border bg-card p-4" aria-labelledby={`progress-${series.key}`}>
+        <section className="surface p-6" aria-labelledby={`progress-${series.key}`}>
             <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
                 <div>
-                    <h3 id={`progress-${series.key}`} className="font-medium">
+                    <h3 id={`progress-${series.key}`} className="text-2xl leading-tight">
                         {series.title}
                     </h3>
-                    <p className="text-xs text-muted-foreground">{series.description}</p>
+                    <p className="text-sm text-muted-foreground">{series.description}</p>
                 </div>
-                <p className="text-lg font-semibold tabular-nums">{series.format(latest.value)}</p>
+                <p className="text-2xl font-bold tabular-nums">{series.format(latest.value)}</p>
             </div>
             {series.points.length < 2 ? (
                 <p className="mt-4 text-sm text-muted-foreground">
@@ -94,7 +94,7 @@ function ProgressChart({ series }: { series: ProgressSeries }): JSX.Element {
                             name={series.title}
                             type="monotone"
                             stroke="var(--color-value)"
-                            strokeWidth={2}
+                            strokeWidth={3}
                             dot={{ r: 4, fill: 'var(--color-value)' }}
                             activeDot={{ r: 6 }}
                         />

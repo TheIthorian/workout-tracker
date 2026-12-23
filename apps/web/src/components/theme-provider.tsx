@@ -1,6 +1,9 @@
 import { createContext, useContext, useEffect, useState } from 'react';
 
 type Theme = 'dark' | 'light' | 'system';
+/** The page ground in each theme, as index.html declares it for the browser's own chrome. */
+const THEME_COLOR = { light: '#dce7f0', dark: '#10182a' };
+
 type ThemeProviderState = { theme: Theme; setTheme: (theme: Theme) => void };
 const ThemeProviderContext = createContext<ThemeProviderState>({ theme: 'system', setTheme: (): void => {} });
 
@@ -29,6 +32,10 @@ export function ThemeProvider({
             document.documentElement.classList.toggle('dark', dark);
             document.documentElement.classList.toggle('light', !dark);
             document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
+            // index.html can only follow the system theme; a theme chosen in the app must override it.
+            document
+                .querySelectorAll('meta[name="theme-color"]')
+                .forEach((meta) => meta.setAttribute('content', dark ? THEME_COLOR.dark : THEME_COLOR.light));
         };
         apply();
         media.addEventListener('change', apply);

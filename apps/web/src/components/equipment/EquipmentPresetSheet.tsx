@@ -64,16 +64,13 @@ export function EquipmentPresetSheet({
 
     return (
         <Sheet open={open} onOpenChange={onOpenChange}>
-            <SheetContent
-                side="bottom"
-                className="flex max-h-[90vh] flex-col rounded-t-2xl p-0 md:mx-auto md:max-w-2xl"
-            >
+            <SheetContent side="bottom" className="flex max-h-[90dvh] flex-col p-0 md:mx-auto md:max-w-2xl">
                 <form onSubmit={handleSubmit} className="flex min-h-0 flex-1 flex-col">
-                    <SheetHeader className="px-4 pt-4 text-left">
+                    <SheetHeader className="px-6 pt-6 text-left">
                         <SheetTitle>{preset ? 'Edit preset' : 'New preset'}</SheetTitle>
                         <SheetDescription>Tap everything available in this setup.</SheetDescription>
                     </SheetHeader>
-                    <div className="min-h-0 flex-1 space-y-6 overflow-y-auto px-4 py-4">
+                    <div className="min-h-0 flex-1 space-y-6 overflow-y-auto px-6 py-4">
                         <div className="space-y-2">
                             <Label htmlFor="preset-name">Name</Label>
                             <Input
@@ -83,12 +80,11 @@ export function EquipmentPresetSheet({
                                 required
                                 placeholder="e.g. Home"
                                 onChange={(event) => setName(event.target.value)}
-                                className="h-11"
                             />
                         </div>
                         <EquipmentTileGrid value={equipment} onChange={setEquipment} disabled={isPending} />
                     </div>
-                    <SheetFooter className="border-t px-4 py-3">
+                    <SheetFooter className="gap-2 px-6 pb-6 pt-3">
                         <Button type="button" variant="ghost" onClick={() => onOpenChange(false)}>
                             Cancel
                         </Button>

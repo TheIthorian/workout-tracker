@@ -1,14 +1,14 @@
 import { Link, useNavigate } from 'react-router-dom';
-import { formatDate } from '@/lib/date-format';
-import { ChevronRight } from 'lucide-react';
 import { EmptyState } from '@/components/common/EmptyState';
 import { LoadingState } from '@/components/common/LoadingState';
 import { MuscleHeatmap } from '@/components/muscles/MuscleHeatmap';
 import { Button } from '@/components/ui/button';
-import { useSessions } from '@/hooks/use-sessions';
 import { useWorkspace } from '@/contexts/WorkspaceContext';
+import { useSessions } from '@/hooks/use-sessions';
+import { formatDate } from '@/lib/date-format';
+import type { SessionSummary } from '@/models/session';
 
-/** The session-history index. Individual session pages retain their full set details. */
+/** What has been trained lately, then every finished workout. Each one opens to its full set details. */
 export default function HistoryPage(): JSX.Element {
     const { workspaceId } = useWorkspace();
     const navigate = useNavigate();
@@ -18,17 +18,17 @@ export default function HistoryPage(): JSX.Element {
     const sessions = (data?.pages.flatMap((page) => page.data) ?? []).filter((session) => session.completedAt !== null);
 
     return (
-        <div className="page-shell max-w-4xl">
-            <p className="eyebrow mb-3">Look how far you’ve come</p>
-            <h1 className="page-title">Your history.</h1>
-            <p className="mt-1.5 text-muted-foreground">Your completed workouts and their recorded sets.</p>
-            <MuscleHeatmap workspaceId={workspaceId} className="mt-8" />
-            <div className="mt-8">
+        <div className="page-shell">
+            <MuscleHeatmap workspaceId={workspaceId} />
+            <section className="mt-10" aria-labelledby="workouts-heading">
+                <h2 id="workouts-heading" className="mb-4 text-[1.75rem] leading-none">
+                    Workouts
+                </h2>
                 {isLoading ? (
-                    <LoadingState label="Loading history…" />
+                    <LoadingState label="Loading workouts…" />
                 ) : isError ? (
                     <EmptyState
-                        title="Your history couldn’t load"
+                        title="Your workouts couldn’t load"
                         description="Check your connection and try again."
                         actionLabel="Try again"
                         onAction={() => void refetch()}
@@ -36,27 +36,16 @@ export default function HistoryPage(): JSX.Element {
                 ) : sessions.length === 0 ? (
                     <EmptyState
                         title="No workouts yet"
-                        description="Complete a workout and it will appear here."
+                        description="Finish a workout and it will appear here."
                         actionLabel="Start a workout"
                         onAction={() => navigate('/today')}
                     />
                 ) : (
                     <>
-                        <ul className="space-y-2">
+                        <ul className="surface p-3">
                             {sessions.map((session) => (
                                 <li key={session.id}>
-                                    <Link
-                                        to={`/sessions/${session.id}`}
-                                        className="flex min-h-[4rem] items-center gap-3 rounded-xl border border-border bg-card px-4 py-3 transition-colors hover:border-primary/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                                    >
-                                        <span className="min-w-0 flex-1">
-                                            <span className="block truncate font-medium">{session.name}</span>
-                                            <span className="block text-xs text-muted-foreground">
-                                                {formatDate(session.startedAt)} · {session.setCount} sets
-                                            </span>
-                                        </span>
-                                        <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
-                                    </Link>
+                                    <WorkoutRow session={session} />
                                 </li>
                             ))}
                         </ul>
@@ -69,7 +58,30 @@ export default function HistoryPage(): JSX.Element {
                         )}
                     </>
                 )}
-            </div>
+            </section>
         </div>
+    );
+}
+
+function WorkoutRow({ session }: { session: SessionSummary }): JSX.Element {
+    return (
+        <Link
+            to={`/sessions/${session.id}`}
+            className="press flex min-h-[4.5rem] items-center gap-4 rounded-xl px-3 py-2 hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        >
+            <span
+                aria-hidden
+                className="grid h-[3.125rem] w-[3.125rem] shrink-0 place-items-center rounded-full bg-secondary text-xl font-bold tabular-nums"
+            >
+                {new Date(session.startedAt).getDate()}
+            </span>
+            <span className="min-w-0 flex-1">
+                <span className="block truncate text-lg font-semibold leading-tight">{session.name}</span>
+                <span className="block text-sm text-muted-foreground">{formatDate(session.startedAt)}</span>
+            </span>
+            <span className="shrink-0 text-sm tabular-nums text-muted-foreground">
+                {session.setCount} {session.setCount === 1 ? 'set' : 'sets'}
+            </span>
+        </Link>
     );
 }

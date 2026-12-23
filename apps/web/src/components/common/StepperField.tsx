@@ -99,19 +99,19 @@ export function StepperField({
     return (
         <div className="space-y-1.5">
             {/* Every label row reserves the hint's height, so a hinted field still lines up with its neighbours. */}
-            <div className="flex min-h-8 items-center gap-1">
-                <Label className="text-xs text-muted-foreground">
+            <div className="flex min-h-8 items-center gap-1 pl-2">
+                <Label className="text-sm text-muted-foreground">
                     {label}
                     {required && <span className="text-destructive"> *</span>}
                 </Label>
                 {hint}
             </div>
-            <div className="flex items-stretch gap-2">
+            <div className="flex items-center gap-1 rounded-full bg-background p-[0.4375rem]">
                 <Button
                     type="button"
                     variant="outline"
                     size="icon"
-                    className="h-14 w-14 shrink-0 rounded-xl text-lg"
+                    className="h-[3.125rem] w-[3.125rem] shrink-0 bg-segment"
                     aria-label={`Decrease ${label}`}
                     disabled={disabled || atMin}
                     onPointerDown={startHold(-1)}
@@ -124,7 +124,7 @@ export function StepperField({
                     <Minus className="h-5 w-5" aria-hidden />
                 </Button>
                 {format ? (
-                    <output className="flex h-14 min-w-0 flex-1 items-center justify-center rounded-xl border border-input bg-background font-heading text-2xl tabular-nums">
+                    <output className="flex h-[3.125rem] min-w-0 flex-1 items-center justify-center text-[2.25rem] font-bold leading-none tabular-nums">
                         {value === null ? '—' : format(value)}
                     </output>
                 ) : (
@@ -141,14 +141,14 @@ export function StepperField({
                             setDraft(event.target.value);
                             onChange(parseNumber(event.target.value));
                         }}
-                        className="h-14 min-w-0 flex-1 rounded-xl bg-background text-center font-heading text-2xl tabular-nums"
+                        className="no-spinner h-[3.125rem] min-w-0 flex-1 bg-transparent px-0 text-center text-[2.25rem] font-bold leading-none tabular-nums"
                     />
                 )}
                 <Button
                     type="button"
                     variant="outline"
                     size="icon"
-                    className="h-14 w-14 shrink-0 rounded-xl text-lg"
+                    className="h-[3.125rem] w-[3.125rem] shrink-0 bg-segment"
                     aria-label={`Increase ${label}`}
                     disabled={disabled || atMax}
                     onPointerDown={startHold(1)}

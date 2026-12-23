@@ -72,9 +72,9 @@ export function RoutineExerciseTargetsForm({
     return (
         <div className="space-y-5">
             <div>
-                <h2 className="text-lg font-semibold">{slot.exercise.name}</h2>
-                <p className="mt-1 flex items-center gap-1 text-xs text-muted-foreground">
-                    <Icon className="h-3 w-3" aria-hidden />
+                <h2 className="text-2xl leading-tight">{slot.exercise.name}</h2>
+                <p className="mt-1 flex items-center gap-2 text-sm text-muted-foreground">
+                    <Icon className="h-4 w-4" aria-hidden />
                     {label}
                     {slot.exercise.archivedAt && <span className="ml-2 text-destructive">Archived exercise</span>}
                 </p>
@@ -152,8 +152,8 @@ export function RoutineExerciseTargetsForm({
             </div>
 
             <div className="flex items-center justify-between gap-2">
-                <Button variant="ghost" className="gap-2 text-destructive" onClick={onRemove} disabled={isSaving}>
-                    <Trash2 className="h-4 w-4" aria-hidden />
+                <Button variant="ghost" className="text-destructive" onClick={onRemove} disabled={isSaving}>
+                    <Trash2 aria-hidden />
                     Remove
                 </Button>
                 <Button onClick={handleSave} disabled={isSaving}>
@@ -185,7 +185,7 @@ function NumberField({ id, label, value, onChange, min = 0, step = '1' }: Number
                 step={step}
                 value={value}
                 onChange={(event) => onChange(event.target.value)}
-                className="h-11 text-base"
+                className="text-lg font-semibold tabular-nums"
             />
         </div>
     );

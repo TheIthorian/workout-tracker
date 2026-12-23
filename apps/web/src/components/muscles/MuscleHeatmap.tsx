@@ -1,17 +1,18 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { cn } from '@/lib/utils';
 import { EmptyState } from '@/components/common/EmptyState';
 import { LoadingState } from '@/components/common/LoadingState';
-import { BodyDiagram, type MuscleShades } from '@/components/muscles/BodyDiagram';
+import { SegmentedControl } from '@/components/common/SegmentedControl';
+import { BodyDiagram } from '@/components/muscles/BodyDiagram';
+import type { MuscleShades } from '@/components/muscles/BodyFigure';
 import { useMuscleVolume } from '@/hooks/use-muscle-volume';
 import { MUSCLE_META, type MuscleGroup, type MuscleVolumeEntry, type MuscleVolumeExercise } from '@/models/muscle';
 
 /** The windows the heatmap offers, shortest first. */
-const WINDOWS: { days: number; label: string }[] = [
-    { days: 7, label: '7 days' },
-    { days: 30, label: '30 days' },
-    { days: 90, label: '90 days' },
+const WINDOWS: { value: number; label: string }[] = [
+    { value: 7, label: '7 days' },
+    { value: 30, label: '30 days' },
+    { value: 90, label: '90 days' },
 ];
 
 /**
@@ -26,35 +27,18 @@ export function MuscleHeatmap({ workspaceId, className }: { workspaceId: string;
     const { data, isLoading, isError, refetch } = useMuscleVolume({ workspaceId, days });
 
     return (
-        <section
-            aria-labelledby="muscle-heatmap-heading"
-            className={cn('rounded-2xl border border-border bg-card p-5', className)}
-        >
-            <div className="flex flex-wrap items-center justify-between gap-3">
-                <div>
-                    <h2 id="muscle-heatmap-heading" className="font-heading text-xl">
-                        Muscles trained
-                    </h2>
-                    <p className="mt-1 text-sm text-muted-foreground">Sets per muscle from your finished workouts.</p>
-                </div>
-                <div role="group" aria-label="Time period" className="flex gap-1 rounded-xl bg-secondary p-1">
-                    {WINDOWS.map((window) => (
-                        <button
-                            key={window.days}
-                            type="button"
-                            aria-pressed={days === window.days}
-                            onClick={() => setDays(window.days)}
-                            className={cn(
-                                'min-h-10 rounded-lg px-3 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-                                days === window.days
-                                    ? 'bg-card shadow-sm'
-                                    : 'text-muted-foreground hover:text-foreground',
-                            )}
-                        >
-                            {window.label}
-                        </button>
-                    ))}
-                </div>
+        <section aria-labelledby="muscle-heatmap-heading" className={className}>
+            <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+                <h1 id="muscle-heatmap-heading" className="page-title">
+                    What you’ve trained
+                </h1>
+                <SegmentedControl<number>
+                    label="Time period"
+                    options={WINDOWS}
+                    value={days}
+                    onChange={setDays}
+                    className="md:w-80"
+                />
             </div>
 
             {isLoading ? (
@@ -76,17 +60,17 @@ export function MuscleHeatmap({ workspaceId, className }: { workspaceId: string;
                 <>
                     {/* Map and ranking side by side on a wide screen: they are two readings of one
                         set of numbers, and comparing a shape to its row is the point. */}
-                    <div className="mt-6 grid items-start gap-6 lg:grid-cols-[minmax(0,19rem)_minmax(0,1fr)]">
+                    <div className="mt-6 grid items-center gap-8 md:grid-cols-2">
                         <div>
                             <BodyDiagram
                                 shades={shadesFrom(data.muscles)}
                                 labelForPart={(parts) => describePart({ parts, muscles: data.muscles })}
                             />
-                            <p className="mt-4 text-center text-xs text-muted-foreground">
-                                {data.sessionCount} {data.sessionCount === 1 ? 'workout' : 'workouts'} ·{' '}
-                                {data.totalSets} working
+                            <p className="mt-4 text-center text-sm text-muted-foreground">
+                                {data.sessionCount} {data.sessionCount === 1 ? 'workout' : 'workouts'}, {data.totalSets}{' '}
+                                working
                                 {data.totalSets === 1 ? ' set' : ' sets'}
-                                {data.untaggedSets > 0 && ` · ${data.untaggedSets} from untagged exercises`}
+                                {data.untaggedSets > 0 && `, ${data.untaggedSets} from untagged exercises`}
                             </p>
                         </div>
                         <MuscleRanking muscles={data.muscles} />
@@ -100,17 +84,17 @@ export function MuscleHeatmap({ workspaceId, className }: { workspaceId: string;
 
 function MuscleRanking({ muscles }: { muscles: MuscleVolumeEntry[] }): JSX.Element {
     return (
-        <ul className="space-y-2 lg:mt-1">
+        <ul className="space-y-3">
             {muscles.map((entry) => (
                 <li key={entry.muscle} className="flex items-center gap-3">
-                    <span className="w-28 shrink-0 text-sm">{MUSCLE_META[entry.muscle].label}</span>
-                    <span className="h-2 flex-1 overflow-hidden rounded-full bg-secondary">
+                    <span className="w-28 shrink-0 font-medium">{MUSCLE_META[entry.muscle].label}</span>
+                    <span className="h-3 flex-1 overflow-hidden rounded-full bg-track">
                         <span
-                            className="block h-full rounded-full bg-primary"
+                            className="block h-full rounded-full bg-muscle"
                             style={{ width: `${Math.max(3, entry.intensity * 100)}%` }}
                         />
                     </span>
-                    <span className="w-24 shrink-0 text-right text-xs tabular-nums text-muted-foreground">
+                    <span className="w-16 shrink-0 text-right text-sm tabular-nums text-muted-foreground">
                         {formatSets(entry.weightedSets)}
                     </span>
                 </li>
@@ -123,15 +107,18 @@ function ExerciseBreakdown({ exercises }: { exercises: MuscleVolumeExercise[] })
     if (exercises.length === 0) return null;
 
     return (
-        <details className="mt-6 border-t border-border pt-4">
-            <summary className="min-h-10 cursor-pointer text-sm font-medium">By exercise</summary>
-            <ul className="mt-3 space-y-2">
+        <details className="surface mt-8 px-6 py-3">
+            <summary className="min-h-11 py-2.5 font-semibold">By exercise</summary>
+            <ul className="pb-3">
                 {exercises.map((exercise) => (
-                    <li key={exercise.exerciseId} className="flex items-baseline justify-between gap-3 text-sm">
-                        <Link className="min-w-0 truncate hover:underline" to={`/exercises/${exercise.exerciseId}`}>
+                    <li key={exercise.exerciseId} className="flex items-baseline justify-between gap-3">
+                        <Link
+                            className="min-w-0 truncate py-2.5 hover:underline"
+                            to={`/exercises/${exercise.exerciseId}`}
+                        >
                             {exercise.name}
                         </Link>
-                        <span className="shrink-0 text-xs tabular-nums text-muted-foreground">
+                        <span className="shrink-0 text-sm tabular-nums text-muted-foreground">
                             {exercise.sets} {exercise.sets === 1 ? 'set' : 'sets'}
                         </span>
                     </li>

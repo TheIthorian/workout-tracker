@@ -1,5 +1,6 @@
 import type { Equipment } from './equipment';
 import { TrackingType } from './exercise';
+import type { MuscleGroup } from './muscle';
 
 /** One recorded set in a workout session. Measurements use kg, metres, and seconds. */
 export type SessionSet = {
@@ -28,7 +29,15 @@ export type SessionExercise = {
     targetWeightKg: number | null;
     targetDurationSeconds: number | null;
     targetDistanceM: number | null;
-    exercise: { id: string; name: string; isCatalog: boolean; equipment: Equipment[]; archivedAt: string | null };
+    exercise: {
+        id: string;
+        name: string;
+        isCatalog: boolean;
+        equipment: Equipment[];
+        primaryMuscles: MuscleGroup[];
+        secondaryMuscles: MuscleGroup[];
+        archivedAt: string | null;
+    };
     sets: SessionSet[];
 };
 

@@ -105,7 +105,15 @@ const baseExercise: SessionExercise = {
     targetWeightKg: null,
     targetDurationSeconds: null,
     targetDistanceM: null,
-    exercise: { id: 'exercise-1', name: 'Bench press', isCatalog: true, equipment: [], archivedAt: null },
+    exercise: {
+        id: 'exercise-1',
+        name: 'Bench press',
+        isCatalog: true,
+        equipment: [],
+        primaryMuscles: [],
+        secondaryMuscles: [],
+        archivedAt: null,
+    },
     sets: [],
 };
 

@@ -246,14 +246,9 @@ export function ExerciseGuideEditor({
     return (
         <>
             <div className="mb-6 flex items-center justify-between gap-4">
-                <h2 className="font-heading text-xl text-foreground">Editing guide</h2>
-                <Button
-                    variant="secondary"
-                    className="gap-2"
-                    onClick={handleDone}
-                    disabled={updateExercise.isPending || imageBusy}
-                >
-                    <Check className="h-4 w-4" aria-hidden />
+                <h2 className="text-[1.75rem] leading-none">Editing guide</h2>
+                <Button variant="secondary" onClick={handleDone} disabled={updateExercise.isPending || imageBusy}>
+                    <Check aria-hidden />
                     {updateExercise.isPending ? 'Saving…' : 'Done editing'}
                 </Button>
             </div>
@@ -261,12 +256,12 @@ export function ExerciseGuideEditor({
             <div className="grid grid-cols-1 gap-8 lg:grid-cols-2">
                 <div className="space-y-8">
                     <section className="space-y-3">
-                        <h3 className="font-heading text-lg text-foreground">Equipment</h3>
+                        <h3 className="text-xl">Equipment</h3>
                         <EquipmentTileGrid value={equipment} onChange={setEquipment} aria-label="Required equipment" />
-                        <p className="text-xs text-muted-foreground">Leave empty for bodyweight.</p>
+                        <p className="text-sm text-muted-foreground">Leave empty for bodyweight.</p>
                     </section>
                     <section className="space-y-3">
-                        <h3 className="font-heading text-lg text-foreground">Muscles worked</h3>
+                        <h3 className="text-xl">Muscles worked</h3>
                         <MuscleTagPicker value={muscles} onChange={setMuscles} />
                     </section>
                     <section className="space-y-4">
@@ -315,17 +310,14 @@ export function ExerciseGuideEditor({
                         </Button>
                     </section>
 
-                    <section className="space-y-3 border-t border-border pt-6">
-                        <h3 className="font-heading text-lg text-foreground">Links</h3>
+                    <section className="space-y-3 pt-2">
+                        <h3 className="text-xl">Links</h3>
 
                         {exercise.links.length > 0 && (
                             <ul className="space-y-2">
                                 {exercise.links.map((link) =>
                                     editingLinkId === link.id ? (
-                                        <li
-                                            key={link.id}
-                                            className="space-y-2 rounded-lg border border-border bg-card p-3"
-                                        >
+                                        <li key={link.id} className="space-y-2 surface p-5">
                                             <Input
                                                 value={editLinkUrl}
                                                 placeholder="https://…"
@@ -354,7 +346,7 @@ export function ExerciseGuideEditor({
                                     ) : (
                                         <li
                                             key={link.id}
-                                            className="flex items-center gap-2 rounded-lg border border-border bg-card px-3 py-2"
+                                            className="flex items-center gap-2 rounded-full bg-card py-1 pl-5 pr-1"
                                         >
                                             <span className="min-w-0 flex-1 truncate text-sm">
                                                 {link.label || link.url}
@@ -363,18 +355,18 @@ export function ExerciseGuideEditor({
                                                 type="button"
                                                 aria-label="Edit link"
                                                 onClick={() => startEditLink(link)}
-                                                className="grid h-11 w-11 place-items-center shrink-0 rounded-md text-muted-foreground transition-colors hover:text-foreground"
+                                                className="grid h-11 w-11 place-items-center shrink-0 rounded-full text-muted-foreground transition-colors hover:text-foreground"
                                             >
-                                                <Pencil className="h-3.5 w-3.5" aria-hidden />
+                                                <Pencil className="h-5 w-5" aria-hidden />
                                             </button>
                                             <button
                                                 type="button"
                                                 aria-label="Remove link"
                                                 onClick={() => handleRemoveLink(link.id)}
                                                 disabled={removeLink.isPending && removeLink.variables === link.id}
-                                                className="grid h-11 w-11 place-items-center shrink-0 rounded-md text-muted-foreground transition-colors hover:text-destructive disabled:opacity-50"
+                                                className="grid h-11 w-11 place-items-center shrink-0 rounded-full text-muted-foreground transition-colors hover:text-destructive disabled:opacity-50"
                                             >
-                                                <Trash2 className="h-3.5 w-3.5" aria-hidden />
+                                                <Trash2 className="h-5 w-5" aria-hidden />
                                             </button>
                                         </li>
                                     ),
@@ -397,11 +389,11 @@ export function ExerciseGuideEditor({
                                 className="sm:max-w-[10rem]"
                             />
                             <Button
-                                className="shrink-0 gap-1.5"
+                                className="shrink-0"
                                 onClick={handleAddLink}
                                 disabled={newLinkUrl.trim().length === 0 || addLink.isPending}
                             >
-                                <Plus className="h-4 w-4" aria-hidden />
+                                <Plus aria-hidden />
                                 Add
                             </Button>
                         </div>
@@ -415,9 +407,9 @@ export function ExerciseGuideEditor({
                     />
                 </div>
 
-                <div className="lg:sticky lg:top-24 lg:self-start">
-                    <p className="mb-2 text-xs text-muted-foreground">This is how the guide will look once saved.</p>
-                    <div className="rounded-2xl border border-dashed border-border bg-card/40 p-4">
+                <div className="lg:sticky lg:top-28 lg:self-start">
+                    <p className="mb-2 text-sm text-muted-foreground">This is how the guide will look once saved.</p>
+                    <div>
                         <ExerciseGuide exercise={previewExercise} />
                     </div>
                 </div>

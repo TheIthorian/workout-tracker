@@ -631,6 +631,61 @@ describe('estimated duration', () => {
     });
 });
 
+describe('muscles worked', () => {
+    it("merges the routine's exercises, counting a muscle that is ever a main one as main", async () => {
+        const pressId = await seedCatalogExercise(db, {
+            slug: `press-${randomUUID()}`,
+            primaryMuscles: [MuscleGroup.Chest],
+            secondaryMuscles: [MuscleGroup.Triceps, MuscleGroup.FrontDelts],
+        });
+        const extensionId = await seedCatalogExercise(db, {
+            slug: `extension-${randomUUID()}`,
+            primaryMuscles: [MuscleGroup.Triceps],
+        });
+        const name = `Muscles ${randomUUID()}`;
+        const routineId = await createRoutine(name);
+        for (const exerciseId of [pressId, extensionId]) {
+            await routines.addExercise({ userId, workspaceId, routineId, exerciseId, targetSets: 3 });
+        }
+
+        const { data } = await routines.list({ userId, workspaceId, ...page, search: name });
+
+        expect([...(data[0]?.primaryMuscles ?? [])].sort()).toEqual([MuscleGroup.Chest, MuscleGroup.Triceps].sort());
+        expect(data[0]?.secondaryMuscles).toEqual([MuscleGroup.FrontDelts]);
+    });
+
+    it('is empty for a routine with no exercises', async () => {
+        const name = `No muscles ${randomUUID()}`;
+        await createRoutine(name);
+
+        const { data } = await routines.list({ userId, workspaceId, ...page, search: name });
+
+        expect(data[0]).toMatchObject({ primaryMuscles: [], secondaryMuscles: [] });
+    });
+
+    it("never lists another workspace's routine or its muscles", async () => {
+        const quadsId = await seedCatalogExercise(db, {
+            slug: `quads-${randomUUID()}`,
+            primaryMuscles: [MuscleGroup.Quads],
+        });
+        const name = `Private ${randomUUID()}`;
+        const routineId = await createRoutine(name);
+        await routines.addExercise({ userId, workspaceId, routineId, exerciseId: quadsId, targetSets: 3 });
+
+        const { data } = await routines.list({
+            userId: outsiderId,
+            workspaceId: otherWorkspaceId,
+            ...page,
+            search: name,
+        });
+
+        expect(data).toEqual([]);
+        await expect(routines.list({ userId: outsiderId, workspaceId, ...page })).rejects.toBeInstanceOf(
+            EntityNotFoundError,
+        );
+    });
+});
+
 describe('last completed', () => {
     async function seedSession({
         sessionWorkspaceId,

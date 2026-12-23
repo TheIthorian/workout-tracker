@@ -2,7 +2,7 @@ import { Suspense, lazy } from 'react';
 import { cn } from '@/lib/utils';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import type { MuscleShades } from '@/components/muscles/BodyDiagram';
+import { engagementShades } from '@/components/muscles/muscle-shades';
 import { MUSCLE_META, MuscleGroup, orderMuscles, type MuscleEngagementValue } from '@/models/muscle';
 
 // The body artwork is ~20 kB gzipped and this panel is not the one a page opens on, so it
@@ -32,8 +32,8 @@ export function MuscleTargets({
         if (onEdit === undefined) return null;
 
         return (
-            <section className={cn('rounded-2xl border border-border bg-card p-5', className)}>
-                <h2 className="font-heading text-lg">Muscles worked</h2>
+            <section className={cn('surface p-6', className)}>
+                <h2 className="text-2xl">Muscles worked</h2>
                 <p className="mt-1 text-sm text-muted-foreground">
                     No muscles tagged yet. Tag them and this exercise will count towards your History totals.
                 </p>
@@ -45,12 +45,12 @@ export function MuscleTargets({
     }
 
     return (
-        <section className={cn('rounded-2xl border border-border bg-card p-5', className)} aria-label="Muscles worked">
-            <h2 className="font-heading text-lg">Muscles worked</h2>
+        <section className={cn('surface p-6', className)} aria-label="Muscles worked">
+            <h2 className="text-2xl">Muscles worked</h2>
             <div className="mt-5 grid items-start gap-7 lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)]">
                 <Suspense fallback={<div className="h-72" aria-hidden />}>
                     <BodyDiagram
-                        shades={shadesFor({ main, also })}
+                        shades={engagementShades(muscles)}
                         labelForPart={(parts) => describePart({ parts, main, also })}
                     />
                 </Suspense>
@@ -76,7 +76,7 @@ function MuscleList({
 
     return (
         <div>
-            <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">{label}</p>
+            <p className="mb-2 text-sm text-muted-foreground">{label}</p>
             <div className="flex flex-wrap gap-2">
                 {muscles.map((muscle) => (
                     <Badge key={muscle} variant={variant}>
@@ -86,16 +86,6 @@ function MuscleList({
             </div>
         </div>
     );
-}
-
-/** Main muscles are shaded fully and the rest faintly, matching the two lists beside the map. */
-function shadesFor({ main, also }: { main: MuscleGroup[]; also: MuscleGroup[] }): MuscleShades {
-    const shades: MuscleShades = {};
-
-    for (const muscle of also) shades[muscle] = 0.35;
-    for (const muscle of main) shades[muscle] = 1;
-
-    return shades;
 }
 
 /**

@@ -1,5 +1,6 @@
 import { EQUIPMENT_ORDER, type Equipment } from './equipment';
 import type { TrackingType } from './exercise';
+import type { MuscleGroup } from './muscle';
 
 /** A workout template, as listed. */
 export type Routine = {
@@ -22,6 +23,10 @@ export type Routine = {
 export type RoutineListItem = Routine & {
     /** 0-100, higher is a better pick now; null when excluded, archived, or empty. */
     recommendationScore: number | null;
+    /** Every muscle some exercise in the routine is primarily for. */
+    primaryMuscles: MuscleGroup[];
+    /** Muscles the routine only works along the way. */
+    secondaryMuscles: MuscleGroup[];
 };
 
 /** The order a routine list is read in. */

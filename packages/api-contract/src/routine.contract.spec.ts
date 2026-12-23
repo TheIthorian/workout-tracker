@@ -1,4 +1,4 @@
-import { Equipment, RoutineOrder, TrackingType } from '@app/domain';
+import { Equipment, MuscleGroup, RoutineOrder, TrackingType } from '@app/domain';
 import { describe, expect, it } from 'vitest';
 import {
     patchRoutineExerciseRequestSchema,
@@ -158,6 +158,8 @@ describe('routineListItemSchema', () => {
         createdAt: '2026-01-01T00:00:00.000Z',
         updatedAt: '2026-01-01T00:00:00.000Z',
         recommendationScore: 64,
+        primaryMuscles: [MuscleGroup.Chest],
+        secondaryMuscles: [MuscleGroup.Triceps],
     };
 
     it('carries a 0-100 score, or null for a routine that is not recommended', () => {

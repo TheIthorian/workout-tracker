@@ -1,53 +1,27 @@
 import type { ReactNode } from 'react';
-import { ArrowUpRight, Check } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { Brand } from '@/components/layout/Brand';
+import { APP_NAME } from '@/constants';
 
-/** A calm, shared welcome for signing in and creating an account. */
-export function AuthLayout({ children }: { children: ReactNode }): JSX.Element {
+/** The shared frame for signing in and creating an account: a headline, and the form on a sheet under it. */
+export function AuthLayout({ title, children }: { title: string; children: ReactNode }): JSX.Element {
     return (
-        <div className="auth-shell">
-            <aside className="auth-story">
-                <Brand />
-                <div className="training-rings right-[-140px] top-[27%] h-[500px] w-[500px]" aria-hidden />
-                <div className="relative max-w-md py-20">
-                    <p className="mb-6 text-xs font-medium uppercase tracking-[.2em] text-[#c8dfac]">
-                        A little stronger, every day
-                    </p>
-                    <h1 className="text-6xl font-medium leading-[1.08] tracking-[-.05em]">
-                        Your space.
-                        <br />
-                        Your pace.
-                        <br />
-                        <span className="text-[#c8dfac]">Your progress.</span>
-                    </h1>
-                    <p className="mt-7 max-w-xs text-base leading-relaxed text-[#d0dfd5]">
-                        Less time on your phone.
-                        <br />
-                        More focus on your next rep.
-                    </p>
-                    <div className="mt-10 flex flex-wrap gap-x-6 gap-y-3 text-xs text-[#d0dfd5]">
-                        <span className="flex items-center gap-2">
-                            <Check className="h-4 w-4" />
-                            Simple tracking
-                        </span>
-                        <span className="flex items-center gap-2">
-                            <Check className="h-4 w-4" />
-                            Space to grow
-                        </span>
-                    </div>
-                </div>
-                <p className="flex items-center gap-2 text-xs text-[#d0dfd5]">
-                    Built for the way you train.
-                    <ArrowUpRight className="h-4 w-4" />
-                </p>
-            </aside>
-            <main className="auth-form">
-                <div className="w-full max-w-sm">
-                    <div className="mb-10 lg:hidden">
-                        <Brand />
-                    </div>
+        <div className="safe-area-pt flex min-h-dvh flex-col md:mx-auto md:max-w-6xl md:px-10 md:pb-10">
+            <header className="px-6 pt-6 md:px-0">
+                <Link
+                    to="/"
+                    aria-label={`${APP_NAME} home`}
+                    className="inline-block rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                >
+                    <Brand />
+                </Link>
+            </header>
+            <main className="flex flex-1 flex-col md:grid md:grid-cols-2 md:items-center md:gap-16">
+                <h1 className="px-6 pb-9 pt-12 text-[clamp(3rem,15vw,3.75rem)] leading-[0.95] md:p-0 md:text-[clamp(4rem,7vw,6rem)]">
+                    {title}
+                </h1>
+                <div className="flex-1 rounded-t-2xl bg-card px-6 pb-10 pt-8 text-card-foreground md:flex-none md:rounded-2xl md:p-10">
                     {children}
-                    <p className="mt-8 text-center text-xs text-muted-foreground">One workout at a time.</p>
                 </div>
             </main>
         </div>

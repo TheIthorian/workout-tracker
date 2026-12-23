@@ -17,6 +17,7 @@ import type {
     SaveExercisePreferencesRequest,
     SaveExerciseRequest,
 } from '@/models/exercise';
+import type { MuscleGroup } from '@/models/muscle';
 import type { ConnectedApp, McpConnection, OAuthConsentDecision, OAuthConsentRequest } from '@/models/mcp';
 import type { MuscleVolumeResponse } from '@/models/muscle';
 import type { PaginatedResponse } from '@/models/pagination';
@@ -70,7 +71,14 @@ export const oauthApi = {
 export const exercisesApi = {
     getAll: (
         workspaceId: string,
-        params?: { search?: string; includeArchived?: boolean; page?: number; pageSize?: number; equipment?: string },
+        params?: {
+            search?: string;
+            includeArchived?: boolean;
+            page?: number;
+            pageSize?: number;
+            equipment?: string;
+            muscle?: MuscleGroup;
+        },
     ) => httpClient.get<PaginatedResponse<Exercise>>(`/api/v1/workspaces/${workspaceId}/exercises`, { params }),
     getById: async (workspaceId: string, exerciseId: string): Promise<ExerciseDetail & { webUrl: string }> => {
         const exercise = await httpClient.get<ExerciseDetail & { webUrl: string }>(

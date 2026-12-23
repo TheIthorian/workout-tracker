@@ -4,6 +4,7 @@ import {
     estimateRoutineSeconds,
     validateSetMeasurements,
     type Equipment,
+    type MuscleGroup,
     type RoutineSlotLike,
     type TrackingType,
 } from '@app/domain';
@@ -63,6 +64,10 @@ export type RoutineExerciseInput = { exerciseId: string; targetSets: number } & 
 export type RoutineListItem = RoutineSummary & {
     /** 0-100, higher is a better pick now; null when excluded, archived, or empty. */
     recommendationScore: number | null;
+    /** Every muscle some exercise in the routine is primarily for. */
+    primaryMuscles: MuscleGroup[];
+    /** Muscles the routine only works along the way; never repeats one in `primaryMuscles`. */
+    secondaryMuscles: MuscleGroup[];
 };
 
 export type PaginatedRoutines = {
@@ -153,15 +158,15 @@ export class RoutinesService {
 
         const totalCount = totals?.totalCount ?? 0;
         const routineIds = data.map((routine) => routine.id);
-        const [estimates, lastCompleted] = await Promise.all([
-            this.estimateByRoutine({ db: this.db, workspaceId, routineIds }),
+        const [contents, lastCompleted] = await Promise.all([
+            this.summarizeSlotsByRoutine({ db: this.db, workspaceId, routineIds }),
             this.lastCompletedByRoutine({ db: this.db, workspaceId, routineIds }),
         ]);
 
         return {
             data: data.map((routine) => ({
                 ...routine,
-                estimatedDurationSeconds: estimates.get(routine.id) ?? 0,
+                ...(contents.get(routine.id) ?? EMPTY_SLOTS_SUMMARY),
                 lastCompletedAt: lastCompleted.get(routine.id) ?? null,
             })),
             page,
@@ -663,8 +668,8 @@ export class RoutinesService {
         return byRoutine;
     }
 
-    /** Estimated seconds for each of `routineIds`, in one query rather than one per routine. */
-    private async estimateByRoutine({
+    /** Duration and muscles for each of `routineIds`, in one query rather than one per routine. */
+    private async summarizeSlotsByRoutine({
         db,
         workspaceId,
         routineIds,
@@ -672,7 +677,7 @@ export class RoutinesService {
         db: Db | Tx;
         workspaceId: string;
         routineIds: string[];
-    }): Promise<Map<string, number>> {
+    }): Promise<Map<string, SlotsSummary>> {
         if (routineIds.length === 0) return new Map();
 
         const rows = await db
@@ -683,20 +688,40 @@ export class RoutinesService {
                 targetReps: routineExercises.targetReps,
                 targetDurationSeconds: routineExercises.targetDurationSeconds,
                 trackingType: exercises.trackingType,
+                primaryMuscles: exercises.primaryMuscles,
+                secondaryMuscles: exercises.secondaryMuscles,
             })
             .from(routineExercises)
             .innerJoin(exercises, eq(exercises.id, routineExercises.exerciseId))
             .where(scopedToWorkspace(routineExercises, workspaceId, inArray(routineExercises.routineId, routineIds)));
 
-        const slotsByRoutine = new Map<string, RoutineSlotLike[]>();
+        const slotsByRoutine = new Map<string, typeof rows>();
         for (const row of rows) {
             const slots = slotsByRoutine.get(row.routineId) ?? [];
             slots.push(row);
             slotsByRoutine.set(row.routineId, slots);
         }
 
-        return new Map([...slotsByRoutine].map(([id, slots]) => [id, estimateRoutineSeconds(slots)]));
+        return new Map([...slotsByRoutine].map(([id, slots]) => [id, summarizeSlots(slots)]));
     }
+}
+
+type SlotsSummary = Pick<RoutineListItem, 'estimatedDurationSeconds' | 'primaryMuscles' | 'secondaryMuscles'>;
+
+const EMPTY_SLOTS_SUMMARY: SlotsSummary = { estimatedDurationSeconds: 0, primaryMuscles: [], secondaryMuscles: [] };
+
+/** What a routine's slots add up to: how long they take, and which muscles they work. */
+function summarizeSlots(
+    slots: (RoutineSlotLike & { primaryMuscles: MuscleGroup[]; secondaryMuscles: MuscleGroup[] })[],
+): SlotsSummary {
+    const primary = new Set(slots.flatMap((slot) => slot.primaryMuscles));
+    const secondary = new Set(slots.flatMap((slot) => slot.secondaryMuscles));
+
+    return {
+        estimatedDurationSeconds: estimateRoutineSeconds(slots),
+        primaryMuscles: [...primary],
+        secondaryMuscles: [...secondary].filter((muscle) => !primary.has(muscle)),
+    };
 }
 
 /** A detail slot reduced to the flat shape the shared estimator reads. */

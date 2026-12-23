@@ -1,13 +1,14 @@
 import { lastLoggedSet, restTimer } from '@app/domain';
 import { useEffect, useState } from 'react';
-import { Timer } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
 import { formatSessionClock, type SessionDetail } from '@/models/session';
 
-const EXTEND_STEP_SECONDS = 30;
+/** How much one tap adds to a rest. */
+export const REST_EXTEND_SECONDS = 30;
 
 /**
- * A pinned rest clock that counts from the last logged set's persisted timestamp, so it stays
+ * A rest clock pinned over the page that counts from the last logged set's persisted timestamp, so it stays
  * correct through a reload or a backgrounded tab. Extending it is a local nudge for this rest only.
  */
 export function RestTimer({ session }: { session: SessionDetail }): JSX.Element | null {
@@ -41,34 +42,64 @@ export function RestTimer({ session }: { session: SessionDetail }): JSX.Element 
     const progress = total === 0 ? 0 : Math.max(0, Math.min(1, 1 - timer.remainingSeconds / total));
 
     return (
-        <div className="sticky bottom-20 z-20 mx-auto mt-5 max-w-3xl overflow-hidden rounded-xl border border-primary/30 bg-primary text-primary-foreground shadow-lg md:bottom-5">
-            <div className="flex items-center justify-between gap-3 px-4 py-3">
-                <span className="flex items-center gap-2 text-sm font-medium">
-                    <Timer className="h-4 w-4" aria-hidden />
-                    Rest
-                </span>
-                <time className="font-heading text-3xl tabular-nums" dateTime={timer.endsAt}>
-                    {formatSessionClock(timer.remainingSeconds)}
+        <RestBar
+            remainingSeconds={timer.remainingSeconds}
+            progress={progress}
+            onExtend={() => setExtraSeconds((current) => current + REST_EXTEND_SECONDS)}
+            onSkip={() => setDismissed(true)}
+            className="fixed inset-x-3 bottom-[calc(5.375rem+env(safe-area-inset-bottom))] z-30 mx-auto max-w-xl md:bottom-6"
+        />
+    );
+}
+
+/** The rest clock itself: a solid bar that fills as the rest runs out, unlike anything else on the page. */
+export function RestBar({
+    remainingSeconds,
+    progress,
+    onExtend,
+    onSkip,
+    className,
+}: {
+    remainingSeconds: number;
+    /** How much of the rest has passed, 0 to 1. */
+    progress: number;
+    onExtend: () => void;
+    onSkip: () => void;
+    className?: string;
+}): JSX.Element {
+    return (
+        <div
+            role="timer"
+            aria-label="Rest"
+            className={cn(
+                'relative h-[4.5rem] overflow-hidden rounded-full bg-timer text-timer-foreground shadow-float',
+                className,
+            )}
+        >
+            <div
+                aria-hidden
+                className="absolute inset-y-0 left-0 bg-timer-fill transition-[width] duration-1000 ease-linear"
+                style={{ width: `${progress * 100}%` }}
+            />
+            <div className="relative flex h-full items-center gap-3 pl-6 pr-2.5">
+                <span className="text-lg font-medium">Rest</span>
+                <time className="flex-1 text-[2.125rem] font-bold leading-none tabular-nums">
+                    {formatSessionClock(remainingSeconds)}
                 </time>
-                <span className="flex gap-2">
-                    <Button
-                        variant="secondary"
-                        size="sm"
-                        className="h-10"
-                        onClick={() => setExtraSeconds((current) => current + EXTEND_STEP_SECONDS)}
-                    >
-                        +{EXTEND_STEP_SECONDS}s
-                    </Button>
-                    <Button variant="secondary" size="sm" className="h-10" onClick={() => setDismissed(true)}>
-                        Skip
-                    </Button>
-                </span>
-            </div>
-            <div className="h-1 w-full bg-primary-foreground/20" aria-hidden>
-                <div
-                    className="h-full bg-primary-foreground/80 transition-[width]"
-                    style={{ width: `${progress * 100}%` }}
-                />
+                <Button
+                    className="h-[3.25rem] bg-timer-control/20 px-4 text-timer-foreground hover:bg-timer-control/30"
+                    aria-label={`Rest ${REST_EXTEND_SECONDS} seconds longer`}
+                    onClick={onExtend}
+                >
+                    +{REST_EXTEND_SECONDS} s
+                </Button>
+                <Button
+                    className="h-[3.25rem] bg-timer-control px-5 text-timer-control-foreground hover:bg-timer-control/90"
+                    aria-label="Skip the rest"
+                    onClick={onSkip}
+                >
+                    Skip
+                </Button>
             </div>
         </div>
     );
