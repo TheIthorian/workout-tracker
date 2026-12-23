@@ -37,10 +37,10 @@ export function UserMenu({ align = 'end', side = 'bottom' }: UserMenuProps): JSX
         <DropdownMenu>
             <DropdownMenuTrigger
                 aria-label="Open account menu"
-                className="grid h-12 w-12 place-items-center shrink-0 rounded-full outline-none ring-offset-background transition-opacity hover:opacity-80 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                className="grid h-12 w-12 place-items-center shrink-0 rounded-full outline-none ring-offset-background focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
             >
-                <Avatar className="h-8 w-8">
-                    <AvatarFallback className="bg-primary/10 text-xs font-semibold text-primary">
+                <Avatar className="h-12 w-12">
+                    <AvatarFallback className="bg-track text-base font-semibold text-foreground">
                         {initialsFor(name)}
                     </AvatarFallback>
                 </Avatar>
@@ -61,7 +61,7 @@ export function UserMenu({ align = 'end', side = 'bottom' }: UserMenuProps): JSX
                 </DropdownMenuItem>
                 <DropdownMenuItem onSelect={() => void logout()}>
                     <LogOut className="mr-2 h-4 w-4" aria-hidden />
-                    Log out
+                    Sign out
                 </DropdownMenuItem>
             </DropdownMenuContent>
         </DropdownMenu>

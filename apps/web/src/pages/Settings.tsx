@@ -3,19 +3,17 @@ import { useState, useEffect } from 'react';
 import { useLogout } from '@/hooks/use-logout';
 import { Button } from '@/components/ui/button';
 import { LogOut } from 'lucide-react';
-import { Cable, Dumbbell, SlidersHorizontal, UserRound } from 'lucide-react';
 import { useQueryString } from '@/hooks/use-query-string';
 import { ProfileSettings } from '@/components/settings/ProfileSettings';
 import { PreferencesSettings } from '@/components/settings/PreferencesSettings';
 import { IntegrationsSettings } from '@/components/settings/IntegrationsSettings';
 import { EquipmentSettings } from '@/components/settings/EquipmentSettings';
-import { cn } from '@/lib/utils';
 
 const tabs = [
-    { value: 'profile', label: 'Profile', icon: UserRound },
-    { value: 'preferences', label: 'Preferences', icon: SlidersHorizontal },
-    { value: 'equipment', label: 'Equipment', icon: Dumbbell },
-    { value: 'integrations', label: 'Integrations', icon: Cable },
+    { value: 'profile', label: 'Profile' },
+    { value: 'preferences', label: 'Preferences' },
+    { value: 'equipment', label: 'Equipment' },
+    { value: 'integrations', label: 'Integrations' },
 ] as const;
 
 export default function Settings(): JSX.Element {
@@ -35,41 +33,21 @@ export default function Settings(): JSX.Element {
 
     return (
         <div className="page-shell">
-            <div className="mb-9">
-                <p className="eyebrow mb-3">A space that fits you</p>
-                <h1 className="page-title">Settings</h1>
-                <p className="mt-1.5 max-w-xl text-muted-foreground">The little details that make Forma yours.</p>
-            </div>
+            <h1 className="page-title mb-6">Settings</h1>
 
-            <Tabs
-                value={activeTab}
-                onValueChange={handleTabChange}
-                orientation="vertical"
-                className="flex flex-col gap-8 lg:flex-row lg:items-start lg:gap-10"
-            >
+            <Tabs value={activeTab} onValueChange={handleTabChange} className="space-y-6">
                 <TabsList
                     aria-label="Settings sections"
-                    className={cn(
-                        'flex h-auto w-full flex-shrink-0 flex-row flex-wrap gap-1 rounded-xl border border-border/80 bg-muted/40 p-1.5',
-                        'lg:sticky lg:top-24 lg:max-w-[13.5rem] lg:flex-col lg:flex-nowrap lg:items-stretch lg:justify-start',
-                    )}
+                    className="scrollbar-none w-full justify-start overflow-x-auto md:w-auto"
                 >
-                    {tabs.map(({ value, label, icon: Icon }) => (
-                        <TabsTrigger
-                            key={value}
-                            value={value}
-                            className={cn(
-                                'flex flex-1 items-center justify-center gap-2 rounded-lg px-3 py-2.5 text-sm font-medium sm:flex-none',
-                                'min-h-12 lg:w-full lg:justify-start',
-                            )}
-                        >
-                            <Icon className="h-4 w-4 shrink-0 opacity-70" aria-hidden />
+                    {tabs.map(({ value, label }) => (
+                        <TabsTrigger key={value} value={value} className="flex-1">
                             {label}
                         </TabsTrigger>
                     ))}
                 </TabsList>
 
-                <div className="min-w-0 flex-1 space-y-6">
+                <div className="max-w-3xl">
                     <TabsContent value="profile" className="m-0 focus-visible:outline-none">
                         <ProfileSettings />
                     </TabsContent>
@@ -87,7 +65,7 @@ export default function Settings(): JSX.Element {
                     </TabsContent>
                 </div>
             </Tabs>
-            <Button variant="ghost" className="mt-8 text-muted-foreground" onClick={() => void logout()}>
+            <Button variant="ghost" className="mt-6" onClick={() => void logout()}>
                 <LogOut />
                 Sign out
             </Button>

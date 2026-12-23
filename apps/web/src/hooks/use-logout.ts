@@ -29,8 +29,8 @@ export function useLogout() {
         } catch {
             toast({
                 variant: 'destructive',
-                title: 'Unable to log out',
-                description: 'Please try again.',
+                title: 'Couldn’t sign out',
+                description: 'Try again.',
             });
         }
     }, [capture, currentWorkspace, logout, navigate, queryClient]);

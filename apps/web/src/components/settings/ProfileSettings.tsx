@@ -55,7 +55,7 @@ export function ProfileSettings() {
             void refreshUser();
             toast({
                 title: 'Profile updated',
-                description: 'Your profile has been successfully updated.',
+                description: 'Your display name has been saved.',
             });
         },
     });
@@ -65,7 +65,7 @@ export function ProfileSettings() {
         onSuccess: async () => {
             toast({
                 title: 'Account deleted',
-                description: 'Your account has been successfully deleted.',
+                description: 'Your account and its data have been deleted.',
             });
             queryClient.clear();
             clearCurrentUser();
@@ -75,7 +75,7 @@ export function ProfileSettings() {
             toast({
                 variant: 'destructive',
                 title: 'Error',
-                description: error.response?.data?.detail || 'Failed to delete account. Please try again.',
+                description: error.response?.data?.detail || 'Couldn’t delete your account. Try again.',
             });
             setIsDeleteModalOpen(false);
         },
@@ -88,15 +88,15 @@ export function ProfileSettings() {
     return (
         <>
             <div className="space-y-6">
-                <Card className="overflow-hidden border-border/80 shadow-sm">
-                    <CardHeader className="border-b border-border/60 bg-muted/20">
-                        <CardTitle className="text-lg">Profile</CardTitle>
+                <Card>
+                    <CardHeader>
+                        <CardTitle>Profile</CardTitle>
                         <CardDescription>Your display name and sign-in email</CardDescription>
                     </CardHeader>
-                    <CardContent className="space-y-4 pt-6">
+                    <CardContent>
                         <Form {...profileForm}>
                             <form onSubmit={profileForm.handleSubmit(onProfileSubmit)} className="space-y-6">
-                                <div className="grid gap-6 sm:grid-cols-2">
+                                <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
                                     <FormField
                                         control={profileForm.control}
                                         name="displayName"
@@ -118,9 +118,8 @@ export function ProfileSettings() {
                                             autoComplete="email"
                                             defaultValue={user?.email}
                                             disabled
-                                            className="bg-muted/50"
                                         />
-                                        <p className="text-xs text-muted-foreground">Email cannot be changed here.</p>
+                                        <p className="text-sm text-muted-foreground">Email cannot be changed here.</p>
                                     </FormItem>
                                 </div>
                                 <div className="flex flex-wrap items-center gap-3">
@@ -133,17 +132,17 @@ export function ProfileSettings() {
                     </CardContent>
                 </Card>
 
-                <Card className="overflow-hidden border-destructive/30 shadow-sm">
-                    <CardHeader className="border-b border-destructive/20 bg-destructive/5">
-                        <CardTitle className="text-lg text-destructive">Account deletion</CardTitle>
-                        <CardDescription>Deleting your account is permanent and cannot be undone.</CardDescription>
+                <Card>
+                    <CardHeader>
+                        <CardTitle>Account deletion</CardTitle>
+                        <CardDescription>Deleting your account is permanent.</CardDescription>
                     </CardHeader>
-                    <CardContent className="pt-6">
+                    <CardContent>
                         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                             <div className="space-y-1">
                                 <p className="font-medium">Delete account</p>
                                 <p className="text-sm text-muted-foreground">
-                                    This cannot be undone. All data tied to your account will be removed.
+                                    This cannot be undone. All account data will be deleted.
                                 </p>
                             </div>
                             <Button
@@ -164,13 +163,12 @@ export function ProfileSettings() {
             <AlertDialog open={isDeleteModalOpen} onOpenChange={setIsDeleteModalOpen}>
                 <AlertDialogContent>
                     <AlertDialogHeader>
-                        <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+                        <AlertDialogTitle>Delete your account?</AlertDialogTitle>
                         <AlertDialogDescription>
-                            This action cannot be undone. This will permanently delete your account and remove your data
-                            from our servers.
+                            This cannot be undone. Your account and data will be permanently deleted.
                             {user?.email && (
-                                <span className="mt-2 block rounded bg-muted p-2 text-sm">
-                                    Please confirm by typing <strong>delete my account</strong> below.
+                                <span className="mt-2 block">
+                                    Type <strong>delete my account</strong> to confirm.
                                 </span>
                             )}
                         </AlertDialogDescription>
@@ -193,7 +191,7 @@ export function ProfileSettings() {
                             onClick={() => deleteAccount.mutate()}
                             disabled={deleteConfirmation !== 'delete my account' || deleteAccount.isPending}
                         >
-                            {deleteAccount.isPending ? 'Deleting...' : 'Delete Account'}
+                            {deleteAccount.isPending ? 'Deleting…' : 'Delete account'}
                         </Button>
                     </AlertDialogFooter>
                 </AlertDialogContent>

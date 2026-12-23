@@ -1,9 +1,8 @@
 import { useEffect, useState } from 'react';
-import { Check, Plus, Sparkles } from 'lucide-react';
+import { Sparkles } from 'lucide-react';
 import { StepperField } from '@/components/common/StepperField';
 import { RpeHint } from '@/components/sessions/RpeHint';
 import { Button } from '@/components/ui/button';
-import { Checkbox } from '@/components/ui/checkbox';
 import { NextEffortSource, TrackingType, type ExerciseSuggestion } from '@/models/exercise';
 import { formatSessionClock, type LogSetRequest, type SessionExercise, type SessionSet } from '@/models/session';
 
@@ -104,8 +103,8 @@ export function SetLogForm({
               : distanceM !== null && durationSeconds !== null;
 
     return (
-        <div className="space-y-4 rounded-xl bg-secondary/50 p-3">
-            <div className="grid gap-4 sm:grid-cols-2">
+        <div className="space-y-4">
+            <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
                 {exercise.trackingType === TrackingType.WeightReps && (
                     <StepperField label="Weight (kg)" value={weightKg} onChange={setWeightKg} step={WEIGHT_STEP_KG} />
                 )}
@@ -145,35 +144,31 @@ export function SetLogForm({
                     hint={<RpeHint />}
                 />
             </div>
-            {canSuggest && (
+            <Button onClick={log} disabled={!valid || isPending} size="lg" className="w-full">
+                {isPending ? 'Logging…' : isWarmup ? 'Log warm-up' : 'Log set'}
+            </Button>
+            <div className="flex flex-wrap gap-2">
+                {canSuggest && (
+                    <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        onClick={applySuggestion}
+                        disabled={suggestion === null}
+                    >
+                        <Sparkles aria-hidden />
+                        Use suggestion
+                    </Button>
+                )}
                 <Button
                     type="button"
                     variant="outline"
-                    className="min-h-11 w-full gap-2 sm:w-auto"
-                    onClick={applySuggestion}
-                    disabled={suggestion === null}
+                    size="sm"
+                    aria-pressed={isWarmup}
+                    className="aria-pressed:bg-primary aria-pressed:text-primary-foreground"
+                    onClick={() => setWarmup((current) => !current)}
                 >
-                    <Sparkles className="h-4 w-4" aria-hidden />
-                    Suggest my next set
-                </Button>
-            )}
-            <div className="flex flex-wrap items-center justify-between gap-3">
-                <label className="flex min-h-11 items-center gap-2 text-sm text-muted-foreground">
-                    <Checkbox checked={isWarmup} onCheckedChange={(checked) => setWarmup(checked === true)} />
                     Warm-up set
-                </label>
-                <Button
-                    onClick={log}
-                    disabled={!valid || isPending}
-                    size="lg"
-                    className="min-w-40 flex-1 gap-2 sm:flex-none"
-                >
-                    {isPending ? (
-                        <Plus className="h-4 w-4 animate-spin" aria-hidden />
-                    ) : (
-                        <Check className="h-4 w-4" aria-hidden />
-                    )}
-                    {isPending ? 'Logging…' : isWarmup ? 'Log warm-up' : 'Log set'}
                 </Button>
             </div>
         </div>

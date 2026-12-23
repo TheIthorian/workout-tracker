@@ -23,6 +23,8 @@ type StepperFieldProps = {
 
 const HOLD_DELAY_MS = 400;
 const HOLD_INTERVAL_MS = 120;
+// A bold Gabarito digit, with a little room to spare.
+const DIGIT_WIDTH_EM = 0.56;
 
 /**
  * A number field driven by two large tap targets, for gym use where a keyboard is a chore. Holding
@@ -93,25 +95,26 @@ export function StepperField({
         holdInterval.current = null;
     }
 
+    const formatted = value === null || !format ? '—' : format(value);
     const atMin = value !== null && value <= min;
     const atMax = max !== undefined && value !== null && value >= max;
 
     return (
         <div className="space-y-1.5">
             {/* Every label row reserves the hint's height, so a hinted field still lines up with its neighbours. */}
-            <div className="flex min-h-8 items-center gap-1">
-                <Label className="text-xs text-muted-foreground">
+            <div className="flex min-h-8 items-center gap-1 pl-2">
+                <Label className="text-sm text-muted-foreground">
                     {label}
                     {required && <span className="text-destructive"> *</span>}
                 </Label>
                 {hint}
             </div>
-            <div className="flex items-stretch gap-2">
+            <div className="flex items-center gap-1 rounded-full bg-background p-[0.4375rem]">
                 <Button
                     type="button"
                     variant="outline"
                     size="icon"
-                    className="h-14 w-14 shrink-0 rounded-xl text-lg"
+                    className="h-[3.125rem] w-[3.125rem] shrink-0 bg-segment"
                     aria-label={`Decrease ${label}`}
                     disabled={disabled || atMin}
                     onPointerDown={startHold(-1)}
@@ -123,32 +126,38 @@ export function StepperField({
                 >
                     <Minus className="h-5 w-5" aria-hidden />
                 </Button>
-                {format ? (
-                    <output className="flex h-14 min-w-0 flex-1 items-center justify-center rounded-xl border border-input bg-background font-heading text-2xl tabular-nums">
-                        {value === null ? '—' : format(value)}
-                    </output>
-                ) : (
-                    <Input
-                        type="number"
-                        inputMode="decimal"
-                        aria-label={label}
-                        value={draft}
-                        min={min}
-                        max={max}
-                        step={step}
-                        disabled={disabled}
-                        onChange={(event) => {
-                            setDraft(event.target.value);
-                            onChange(parseNumber(event.target.value));
-                        }}
-                        className="h-14 min-w-0 flex-1 rounded-xl bg-background text-center font-heading text-2xl tabular-nums"
-                    />
-                )}
+                <div className="min-w-0 flex-1 [container-type:inline-size]">
+                    {format ? (
+                        <output
+                            className="flex h-[3.125rem] items-center justify-center font-bold leading-none tabular-nums"
+                            style={{ fontSize: fittedFontSize(formatted) }}
+                        >
+                            {formatted}
+                        </output>
+                    ) : (
+                        <Input
+                            type="number"
+                            inputMode="decimal"
+                            aria-label={label}
+                            value={draft}
+                            min={min}
+                            max={max}
+                            step={step}
+                            disabled={disabled}
+                            onChange={(event) => {
+                                setDraft(event.target.value);
+                                onChange(parseNumber(event.target.value));
+                            }}
+                            className="no-spinner h-[3.125rem] w-full bg-transparent px-0 text-center font-bold leading-none tabular-nums"
+                            style={{ fontSize: fittedFontSize(draft) }}
+                        />
+                    )}
+                </div>
                 <Button
                     type="button"
                     variant="outline"
                     size="icon"
-                    className="h-14 w-14 shrink-0 rounded-xl text-lg"
+                    className="h-[3.125rem] w-[3.125rem] shrink-0 bg-segment"
                     aria-label={`Increase ${label}`}
                     disabled={disabled || atMax}
                     onPointerDown={startHold(1)}
@@ -163,6 +172,14 @@ export function StepperField({
             </div>
         </div>
     );
+}
+
+/**
+ * The largest size at which `text` fits its container, up to the normal one. Never below 1rem, since
+ * iOS zooms the page when a smaller input takes focus.
+ */
+function fittedFontSize(text: string): string {
+    return `clamp(1rem, ${(100 / (Math.max(text.length, 1) * DIGIT_WIDTH_EM)).toFixed(1)}cqi, 2.25rem)`;
 }
 
 /** Parses a typed value, treating blank or junk as unset rather than zero. */

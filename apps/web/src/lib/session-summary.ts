@@ -4,7 +4,7 @@ import { formatSessionClock, formatSessionNumber, type SessionDetail, type Sessi
 
 /** Renders a workout as plain text suitable for pasting into a chat with an agent. */
 export function buildSessionSummary(session: SessionDetail): string {
-    const lines: string[] = [`${session.name} — ${formatDate(session.startedAt)}`];
+    const lines: string[] = [`${session.name}, ${formatDate(session.startedAt)}`];
     const isComplete = session.completedAt !== null;
 
     lines.push(isComplete ? 'Status: completed' : 'Status: in progress');
@@ -15,7 +15,7 @@ export function buildSessionSummary(session: SessionDetail): string {
     lines.push(`Working sets: ${session.state.progress.loggedSets} of ${session.state.progress.targetSets}`, '');
 
     if (session.exercises.length === 0) {
-        lines.push('No exercises logged.');
+        lines.push('No exercises logged');
     } else {
         session.exercises.forEach((exercise, index) => {
             lines.push(...summarizeExercise({ exercise, position: index + 1 }));

@@ -70,26 +70,28 @@ function SlotRow({ slot, isSelected, onSelect, onDrop }: SlotRowProps): JSX.Elem
             dragControls={controls}
             onDragEnd={onDrop}
             className={cn(
-                'flex items-center gap-2 rounded-xl border bg-card pr-3 transition-colors',
-                isSelected ? 'border-primary' : 'border-border',
+                'flex items-center gap-1 rounded-xl bg-card pr-2 transition-shadow',
+                isSelected && 'ring-2 ring-primary',
             )}
         >
             <button
                 type="button"
                 aria-label="Drag to reorder"
                 onPointerDown={(event) => controls.start(event)}
-                className="flex h-14 w-10 shrink-0 cursor-grab touch-none items-center justify-center text-muted-foreground active:cursor-grabbing"
+                className="flex h-16 w-11 shrink-0 cursor-grab touch-none items-center justify-center text-muted-foreground active:cursor-grabbing"
             >
                 <GripVertical className="h-5 w-5" aria-hidden />
             </button>
             <button
                 type="button"
                 onClick={onSelect}
-                className="flex min-h-[3.5rem] min-w-0 flex-1 items-center gap-3 py-2 text-left"
+                className="flex min-h-16 min-w-0 flex-1 items-center gap-3 py-2 text-left"
             >
                 <span className="flex min-w-0 flex-1 flex-col justify-center gap-1">
                     <span className="flex items-center gap-2">
-                        <span className="truncate font-medium">{slot.exercise.name}</span>
+                        <span className="min-w-0 break-words text-lg font-semibold leading-tight">
+                            {slot.exercise.name}
+                        </span>
                         {slot.exercise.archivedAt && (
                             <Badge variant="destructive" className="shrink-0">
                                 Archived
@@ -107,7 +109,7 @@ function SlotRow({ slot, isSelected, onSelect, onDrop }: SlotRowProps): JSX.Elem
             <Link
                 to={`/exercises/${slot.exercise.id}`}
                 aria-label={`View ${slot.exercise.name}`}
-                className="-mr-1 flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-muted-foreground hover:bg-accent hover:text-foreground"
+                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-muted-foreground hover:bg-accent hover:text-foreground"
             >
                 <ArrowUpRight className="h-5 w-5" aria-hidden />
             </Link>

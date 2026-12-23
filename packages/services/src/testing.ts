@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { schema, type Db } from '@app/db';
-import { TrackingType, type Equipment } from '@app/domain';
+import { TrackingType, type Equipment, type MuscleGroup } from '@app/domain';
 import { WorkspaceRole } from './workspace-membership.service.js';
 
 const { exercises, user, workspaceUsers, workspaces } = schema;
@@ -35,7 +35,14 @@ export async function seedMembership(
 /** Inserts a catalog exercise (no workspace) directly. Returns its id. */
 export async function seedCatalogExercise(
     db: Db,
-    params: { slug: string; name?: string; trackingType?: TrackingType; equipment?: Equipment[] },
+    params: {
+        slug: string;
+        name?: string;
+        trackingType?: TrackingType;
+        equipment?: Equipment[];
+        primaryMuscles?: MuscleGroup[];
+        secondaryMuscles?: MuscleGroup[];
+    },
 ): Promise<string> {
     const [row] = await db
         .insert(exercises)
@@ -45,6 +52,8 @@ export async function seedCatalogExercise(
             name: params.name ?? params.slug,
             trackingType: params.trackingType ?? TrackingType.WeightReps,
             equipment: params.equipment ?? [],
+            primaryMuscles: params.primaryMuscles ?? [],
+            secondaryMuscles: params.secondaryMuscles ?? [],
         })
         .returning({ id: exercises.id });
 

@@ -4,8 +4,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Loader2 } from 'lucide-react';
+import { PasswordField } from '@/components/common/PasswordField';
 import { AuthLayout } from '@/components/layout/AuthLayout';
 import { toast } from '@/hooks/use-toast';
 import { analyticsEvents, useAnalytics } from '@/lib/analytics';
@@ -16,7 +15,6 @@ export default function Register(): JSX.Element {
     const [email, setEmail] = useState('');
     const [displayName, setDisplayName] = useState('');
     const [password, setPassword] = useState('');
-    const [confirmPassword, setConfirmPassword] = useState('');
     const [isLoading, setLoading] = useState(false);
     const { register } = useAuth();
     const navigate = useNavigate();
@@ -29,23 +27,14 @@ export default function Register(): JSX.Element {
     const handleSubmit = async (e: React.FormEvent): Promise<void> => {
         e.preventDefault();
 
-        if (password !== confirmPassword) {
-            toast({
-                title: 'Passwords do not match',
-                description: 'Please ensure your passwords match',
-                variant: 'destructive',
-            });
-            return;
-        }
-
         setLoading(true);
 
         try {
             await register(email, password, displayName || undefined);
             capture(analyticsEvents.userRegistered, { has_display_name: !!displayName.trim() });
             toast({
-                title: 'Your account is ready',
-                description: 'Sign in to start your first workout.',
+                title: 'Account created',
+                description: 'Sign in to start a workout.',
             });
             navigate(buildAuthPath('/login', returnUrl), { replace: true, state: from ? { from } : undefined });
         } catch {
@@ -56,98 +45,62 @@ export default function Register(): JSX.Element {
     };
 
     return (
-        <AuthLayout>
-            <Card className="border-0 bg-transparent shadow-none">
-                <CardHeader className="px-0 pb-7 pt-0">
-                    <p className="eyebrow mb-3">Let’s get started</p>
-                    <CardTitle className="text-4xl">Make room for progress.</CardTitle>
-                    <CardDescription>A space for your exercises, routines, and small wins.</CardDescription>
-                </CardHeader>
-                <CardContent className="p-0">
-                    <form onSubmit={handleSubmit} className="space-y-4">
-                        <div className="space-y-2">
-                            <Label htmlFor="email">Email</Label>
-                            <Input
-                                id="email"
-                                type="email"
-                                autoComplete="email"
-                                autoCapitalize="none"
-                                placeholder="you@example.com"
-                                value={email}
-                                onChange={(e) => setEmail(e.target.value)}
-                                required
-                                disabled={isLoading}
-                            />
-                        </div>
+        <AuthLayout title="Create your account">
+            <form onSubmit={handleSubmit} className="space-y-5">
+                <div className="space-y-2">
+                    <Label htmlFor="email">Email</Label>
+                    <Input
+                        id="email"
+                        type="email"
+                        autoComplete="email"
+                        autoCapitalize="none"
+                        className="h-[3.625rem]"
+                        value={email}
+                        onChange={(e) => setEmail(e.target.value)}
+                        required
+                        disabled={isLoading}
+                    />
+                </div>
 
-                        <div className="space-y-2">
-                            <Label htmlFor="displayName">Display name (optional)</Label>
-                            <Input
-                                id="displayName"
-                                type="text"
-                                placeholder="What should we call you?"
-                                autoComplete="nickname"
-                                maxLength={100}
-                                value={displayName}
-                                onChange={(e) => setDisplayName(e.target.value)}
-                                disabled={isLoading}
-                            />
-                        </div>
+                <div className="space-y-2">
+                    <Label htmlFor="displayName">Your name (optional)</Label>
+                    <Input
+                        id="displayName"
+                        type="text"
+                        className="h-[3.625rem]"
+                        autoComplete="nickname"
+                        maxLength={100}
+                        value={displayName}
+                        onChange={(e) => setDisplayName(e.target.value)}
+                        disabled={isLoading}
+                    />
+                </div>
 
-                        <div className="space-y-2">
-                            <Label htmlFor="password">Password</Label>
-                            <Input
-                                id="password"
-                                type="password"
-                                autoComplete="new-password"
-                                placeholder="••••••••"
-                                value={password}
-                                onChange={(e) => setPassword(e.target.value)}
-                                required
-                                disabled={isLoading}
-                                minLength={8}
-                            />
-                        </div>
+                <PasswordField
+                    id="password"
+                    autoComplete="new-password"
+                    value={password}
+                    onChange={setPassword}
+                    disabled={isLoading}
+                    minLength={8}
+                    hint="At least 8 characters"
+                />
 
-                        <div className="space-y-2">
-                            <Label htmlFor="confirmPassword">Confirm password</Label>
-                            <Input
-                                id="confirmPassword"
-                                type="password"
-                                autoComplete="new-password"
-                                placeholder="••••••••"
-                                value={confirmPassword}
-                                onChange={(e) => setConfirmPassword(e.target.value)}
-                                required
-                                disabled={isLoading}
-                                minLength={8}
-                            />
-                        </div>
+                <Button type="submit" size="lg" className="w-full" disabled={isLoading}>
+                    {isLoading ? 'Creating account…' : 'Create account'}
+                </Button>
 
-                        <Button type="submit" className="w-full" disabled={isLoading}>
-                            {isLoading ? (
-                                <>
-                                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                                    Creating account...
-                                </>
-                            ) : (
-                                'Create account'
-                            )}
-                        </Button>
-
-                        <p className="text-center text-sm text-muted-foreground">
-                            Already have an account?{' '}
-                            <Link
-                                to={buildAuthPath('/login', returnUrl)}
-                                state={from ? { from } : undefined}
-                                className="font-medium text-primary hover:underline"
-                            >
-                                Sign in
-                            </Link>
-                        </p>
-                    </form>
-                </CardContent>
-            </Card>
+                <p className="text-center text-muted-foreground">
+                    Already have an account?{' '}
+                    <Link
+                        to={buildAuthPath('/login', returnUrl)}
+                        state={from ? { from } : undefined}
+                        className="font-semibold text-foreground underline underline-offset-4"
+                    >
+                        Sign in
+                    </Link>
+                </p>
+            </form>
         </AuthLayout>
     );
 }

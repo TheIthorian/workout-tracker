@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { ArrowRight } from 'lucide-react';
 import { Navigate, useNavigate } from 'react-router-dom';
 import { EquipmentTileGrid } from '@/components/equipment/EquipmentTileGrid';
 import { FullPageSpinner } from '@/components/FullPageSpinner';
@@ -65,18 +64,17 @@ export default function WelcomePage(): JSX.Element {
     const busy = createPreset.isPending || isSkipping;
 
     return (
-        <div className="min-h-screen bg-background">
+        <div className="safe-area-pt min-h-dvh bg-background">
             <form
                 onSubmit={handleContinue}
-                className="mx-auto flex min-h-screen w-full max-w-xl flex-col px-4 py-8 md:px-8"
+                className="mx-auto flex min-h-dvh w-full max-w-2xl flex-col px-5 py-6 md:px-8"
             >
                 <Brand />
                 <div className="mt-8">
-                    <p className="eyebrow mb-3">Welcome</p>
                     <h1 className="page-title">What do you train with?</h1>
-                    <p className="mt-2 text-muted-foreground">
-                        Tap everything you have. We’ll hide exercises that need gear you don’t. You can add more setups
-                        later, like a home and a gym.
+                    <p className="mt-4 text-lg leading-snug text-muted-foreground">
+                        Choose the equipment you have. Exercises needing other equipment will be hidden. Add more
+                        equipment setups later, such as home and gym.
                     </p>
                 </div>
                 <div className="mt-8 space-y-2">
@@ -86,7 +84,6 @@ export default function WelcomePage(): JSX.Element {
                         value={name}
                         maxLength={60}
                         onChange={(event) => setName(event.target.value)}
-                        className="h-12"
                     />
                 </div>
                 <div className="mt-6">
@@ -96,20 +93,13 @@ export default function WelcomePage(): JSX.Element {
                         disabled={busy}
                         aria-label="Equipment you have"
                     />
-                    <p className="mt-3 text-xs text-muted-foreground">Nothing selected means bodyweight only.</p>
+                    <p className="mt-3 text-sm text-muted-foreground">Choose no equipment for bodyweight only.</p>
                 </div>
                 <div className="mt-auto flex flex-col gap-3 pt-8">
-                    <Button type="submit" size="lg" className="h-12 gap-2" disabled={!name.trim() || busy}>
+                    <Button type="submit" size="lg" disabled={!name.trim() || busy}>
                         {createPreset.isPending ? 'Saving…' : 'Continue'}
-                        <ArrowRight aria-hidden />
                     </Button>
-                    <Button
-                        type="button"
-                        variant="ghost"
-                        className="text-muted-foreground"
-                        disabled={busy}
-                        onClick={handleSkip}
-                    >
+                    <Button type="button" variant="ghost" disabled={busy} onClick={handleSkip}>
                         Skip for now
                     </Button>
                 </div>

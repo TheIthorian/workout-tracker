@@ -1,179 +1,244 @@
+import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ArrowRight, BookOpen, Clock, Dumbbell, Play } from 'lucide-react';
-import { LoadingState } from '@/components/common/LoadingState';
+import { ArrowRight, Play } from 'lucide-react';
 import { EmptyState } from '@/components/common/EmptyState';
-import { StartWorkoutButton } from '@/components/sessions/StartWorkoutButton';
-import { Badge } from '@/components/ui/badge';
+import { LoadingState } from '@/components/common/LoadingState';
+import { SegmentedControl } from '@/components/common/SegmentedControl';
+import { BodyFigure, type MuscleShades } from '@/components/muscles/BodyFigure';
+import { CalloutBody } from '@/components/muscles/CalloutBody';
+import { busiestView, engagementShades, muscleSentence, sessionShades } from '@/components/muscles/muscle-shades';
 import { Button } from '@/components/ui/button';
+import { useWorkspace } from '@/contexts/WorkspaceContext';
 import { useRoutines } from '@/hooks/use-routines';
 import { useActiveSession, useStartSession } from '@/hooks/use-sessions';
-import { getStartWorkoutBlockedReason } from '@/lib/start-workout';
-import { RoutineOrder, formatEstimatedDuration } from '@/models/routine';
-import { useAuth } from '@/contexts/AuthContext';
-import { useWorkspace } from '@/contexts/WorkspaceContext';
+import type { MuscleGroup } from '@/models/muscle';
+import { RoutineOrder, formatEstimatedDuration, formatLastDone, type RoutineListItem } from '@/models/routine';
+import type { SessionDetail } from '@/models/session';
+
+const EMPTY_WORKOUT = 'empty';
 
 /**
- * Starts or resumes training, with quick access to saved routines and the library. Routines are
- * listed best pick first, and the main action starts the top one.
+ * Starts or resumes training. Opens on the best routine to do now, drawn as the muscles it works;
+ * the others are one tap away, best pick first.
  */
 export default function TodayPage(): JSX.Element {
     const { workspaceId } = useWorkspace();
     const navigate = useNavigate();
-    const { user } = useAuth();
     const active = useActiveSession({ workspaceId });
     const routinesQuery = useRoutines({ workspaceId, sort: RoutineOrder.Recommended });
     const startSession = useStartSession({ workspaceId });
+    const [chosen, setChosen] = useState<string | null>(null);
     const routines =
         routinesQuery.data?.pages.flatMap((page) => page.data).filter((routine) => !routine.archivedAt) ?? [];
     const recommended = routines.find((routine) => routine.recommendationScore !== null) ?? null;
-    const recommendedDuration = recommended ? formatEstimatedDuration(recommended.estimatedDurationSeconds) : null;
-    const session = active.data?.session;
-    const startBlockedReason = getStartWorkoutBlockedReason({ hasActiveSession: Boolean(session) });
-    const start = (routineId?: string): void => {
-        startSession.mutate(routineId ? { routineId } : {}, {
+    const selectedId = chosen ?? recommended?.id ?? EMPTY_WORKOUT;
+    const selected = routines.find((routine) => routine.id === selectedId) ?? null;
+    const session = active.data?.session ?? null;
+
+    const start = (): void => {
+        startSession.mutate(selected ? { routineId: selected.id } : {}, {
             onSuccess: (created) => navigate(`/sessions/${created.id}`),
             // Another tab or an MCP client can open a workout between this page's last read and the
             // tap. The shared HTTP client has already surfaced the problem detail, so all that is
-            // left is to catch this page up so the controls explain themselves from now on.
+            // left is to catch this page up so it offers to resume instead.
             onError: () => void active.refetch(),
         });
     };
-    return (
-        <div className="page-shell">
-            <div className="mb-8">
-                <p className="eyebrow mb-3">One workout at a time</p>
-                <h1 className="page-title">
-                    A little stronger today<span className="text-primary">.</span>
-                </h1>
-                <p className="mt-3 text-muted-foreground">
-                    {user?.displayName ? `Good to see you, ${user.displayName.split(' ')[0]}. ` : ''}Let’s make some
-                    time for you.
-                </p>
+
+    if (active.isLoading || routinesQuery.isLoading)
+        return (
+            <div className="page-shell">
+                <LoadingState label="Loading workouts…" />
             </div>
-            {active.isLoading || routinesQuery.isLoading ? (
-                <LoadingState label="Getting your training space ready…" />
-            ) : active.isError || routinesQuery.isError ? (
+        );
+
+    if (active.isError || routinesQuery.isError)
+        return (
+            <div className="page-shell">
                 <EmptyState
-                    title="Let’s try that again"
-                    description="We couldn’t load your workouts. Check your connection and try again."
+                    title="Couldn’t load workouts"
+                    description="Check your connection and try again."
                     actionLabel="Try again"
                     onAction={() => {
                         void active.refetch();
                         void routinesQuery.refetch();
                     }}
                 />
-            ) : (
-                <>
-                    <section className="training-banner p-7 sm:p-10">
-                        <div className="training-rings sm:right-12 sm:top-[-30px]" aria-hidden />
-                        <div className="relative max-w-lg">
-                            <span className="mb-7 flex items-center gap-2 text-xs font-medium text-[#c8dfac]">
-                                <span className="h-1.5 w-1.5 rounded-full bg-[#c8dfac]" />
-                                {session
-                                    ? 'WORKOUT IN PROGRESS'
-                                    : recommended
-                                      ? 'RECOMMENDED NEXT'
-                                      : 'YOUR NEXT SESSION'}
-                            </span>
-                            <h2 className="text-3xl sm:text-4xl">
-                                {session ? session.name : recommended ? recommended.name : 'Show up. Set your pace.'}
-                            </h2>
-                            <p className="mt-3 text-sm leading-relaxed text-[#d0dfd5]">
-                                {session
-                                    ? `${session.state.progress.loggedSets} working sets logged. Pick up right where you left off.`
-                                    : recommended
-                                      ? `Works the muscles you’ve rested longest, balanced with the routines you enjoy most.${recommendedDuration ? ` ${recommendedDuration}.` : ''}`
-                                      : 'Start with a blank workout and add movements as you go. You bring the effort. We’ll keep track.'}
-                            </p>
-                            <Button
-                                className="mt-7 bg-[#d5e8b5] text-[#234d3d] hover:bg-[#e0edcb]"
-                                disabled={startSession.isPending}
-                                onClick={() => (session ? navigate(`/sessions/${session.id}`) : start(recommended?.id))}
-                            >
-                                {session ? <ArrowRight /> : <Play />}
-                                {startSession.isPending ? 'Starting…' : session ? 'Resume workout' : 'Start a workout'}
-                            </Button>
-                        </div>
-                    </section>
-                    <div className="mt-9 grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_280px]">
-                        <section>
-                            <div className="mb-4 flex items-center justify-between gap-3">
-                                <h2 className="text-xl">Your routines</h2>
-                                <Link to="/routines" className="py-3 text-xs font-medium text-primary">
-                                    View all <span aria-hidden>→</span>
-                                </Link>
-                            </div>
-                            {routines.length ? (
-                                <ul className="overflow-hidden rounded-2xl border bg-card">
-                                    {routines.map((routine) => (
-                                        <li
-                                            key={routine.id}
-                                            className="flex items-center gap-4 border-b p-4 last:border-0"
-                                        >
-                                            <span className="exercise-icon">
-                                                <Dumbbell className="h-5 w-5" />
-                                            </span>
-                                            <Link to={`/routines/${routine.id}`} className="min-w-0 flex-1">
-                                                <span className="flex flex-wrap items-center gap-2">
-                                                    <span className="break-words text-sm font-semibold">
-                                                        {routine.name}
-                                                    </span>
-                                                    {!session && routine.id === recommended?.id && (
-                                                        <Badge variant="secondary">Recommended</Badge>
-                                                    )}
-                                                </span>
-                                                <span className="mt-1 flex flex-wrap items-center gap-x-2 text-xs text-muted-foreground">
-                                                    <span>
-                                                        {routine.exerciseCount}{' '}
-                                                        {routine.exerciseCount === 1 ? 'movement' : 'movements'}
-                                                    </span>
-                                                    {formatEstimatedDuration(routine.estimatedDurationSeconds) !==
-                                                        null && (
-                                                        <span className="flex items-center gap-1">
-                                                            <Clock className="h-3 w-3 shrink-0" aria-hidden />
-                                                            <span className="sr-only">Estimated total time:</span>
-                                                            {formatEstimatedDuration(routine.estimatedDurationSeconds)}
-                                                        </span>
-                                                    )}
-                                                </span>
-                                            </Link>
-                                            <StartWorkoutButton
-                                                size="sm"
-                                                variant="outline"
-                                                blockedReason={startBlockedReason}
-                                                disabled={startSession.isPending}
-                                                onStart={() => start(routine.id)}
-                                                aria-label={`Start ${routine.name}`}
-                                            >
-                                                <Play />
-                                                <span className="hidden sm:inline">Start</span>
-                                            </StartWorkoutButton>
-                                        </li>
-                                    ))}
-                                </ul>
-                            ) : (
-                                <EmptyState
-                                    title="Make your go-to workout"
-                                    description="Group your favorite movements into a routine, ready for the next time you train."
-                                    actionLabel="Create a routine"
-                                    onAction={() => navigate('/routines')}
-                                />
-                            )}
-                        </section>
-                        <Link to="/exercises" className="group rounded-2xl border bg-secondary/50 p-6">
-                            <BookOpen className="mb-6 h-6 w-6 text-primary" aria-hidden />
-                            <h2 className="text-xl">Find your next movement</h2>
-                            <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-                                Your exercise library and technique notes, all in one place.
-                            </p>
-                            <span className="mt-6 flex items-center justify-between text-sm font-medium text-primary">
-                                Explore the library
-                                <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-                            </span>
+            </div>
+        );
+
+    const view = session ? describeSession(session) : describeRoutine({ routine: selected, recommended });
+    const side = busiestView(view.shades);
+
+    return (
+        <div className="page-shell grid grid-cols-1 gap-x-10 md:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] md:grid-rows-[auto_1fr]">
+            <div className="md:pt-8">
+                <h1 className="break-words text-[2.75rem] font-bold leading-[0.98] md:text-[clamp(3rem,5vw,5rem)]">
+                    {view.title}
+                </h1>
+                <p className="mt-3 max-w-md text-lg leading-snug text-muted-foreground">{view.detail}</p>
+            </div>
+
+            <div className="my-4 flex justify-center gap-6 md:row-span-2 md:my-0 md:items-start md:pt-6">
+                <CalloutBody
+                    key={side}
+                    view={side}
+                    shades={view.shades}
+                    muscles={view.muscles}
+                    label={view.bodyLabel}
+                    className="max-h-[50dvh] md:max-h-[70dvh] md:max-w-xl"
+                />
+                <BodyFigure
+                    view={side === 'front' ? 'back' : 'front'}
+                    shades={view.shades}
+                    className="hidden h-auto w-[36%] max-w-[18rem] shrink-0 xl:block"
+                />
+            </div>
+
+            <div className="flex flex-col gap-3 md:mt-8">
+                <Button
+                    size="lg"
+                    className="w-full md:max-w-xs"
+                    disabled={startSession.isPending}
+                    onClick={() => (session ? navigate(`/sessions/${session.id}`) : start())}
+                >
+                    {session ? <ArrowRight aria-hidden /> : <Play className="fill-current" aria-hidden />}
+                    {startSession.isPending ? 'Starting…' : session ? 'Resume workout' : 'Start workout'}
+                </Button>
+
+                {!session && routines.length > 0 && (
+                    <SegmentedControl<string>
+                        label="Workout to start"
+                        className="md:hidden"
+                        value={selectedId}
+                        onChange={setChosen}
+                        options={[
+                            ...routines.map((routine) => ({ value: routine.id, label: routine.name })),
+                            { value: EMPTY_WORKOUT, label: 'Empty workout' },
+                        ]}
+                    />
+                )}
+                {!session && selected && (
+                    <Link
+                        to={`/routines/${selected.id}`}
+                        className="flex min-h-11 items-center justify-center text-sm font-medium underline underline-offset-4 md:hidden"
+                    >
+                        See the exercises
+                    </Link>
+                )}
+                {!session && routines.length > 0 && (
+                    <RoutineRows routines={routines} selectedId={selectedId} onSelect={setChosen} />
+                )}
+                {!session && routines.length === 0 && (
+                    <p className="text-sm text-muted-foreground">
+                        Do this workout often?{' '}
+                        <Link to="/routines" className="font-medium text-foreground underline underline-offset-4">
+                            Create a routine
                         </Link>
-                    </div>
-                </>
-            )}
+                        .
+                    </p>
+                )}
+            </div>
         </div>
     );
+}
+
+/** The desktop routine picker, where there is room for more than a name. */
+function RoutineRows({
+    routines,
+    selectedId,
+    onSelect,
+}: {
+    routines: RoutineListItem[];
+    selectedId: string;
+    onSelect: (id: string) => void;
+}): JSX.Element {
+    const rows = [
+        ...routines.map((routine) => ({ id: routine.id, name: routine.name, detail: routineSize(routine) })),
+        { id: EMPTY_WORKOUT, name: 'Empty workout', detail: 'Add exercises as you train' },
+    ];
+
+    return (
+        <section className="mt-6 hidden max-w-md md:block">
+            <h2 className="mb-3 text-2xl">Your routines</h2>
+            <ul className="space-y-2">
+                {rows.map((row) => (
+                    <li key={row.id}>
+                        <button
+                            type="button"
+                            aria-pressed={row.id === selectedId}
+                            onClick={() => onSelect(row.id)}
+                            className="press flex min-h-14 w-full items-center justify-between gap-4 rounded-full px-6 py-2 text-left hover:bg-track focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring aria-pressed:bg-segment"
+                        >
+                            <span className="min-w-0 truncate text-lg font-semibold">{row.name}</span>
+                            <span className="shrink-0 text-sm text-muted-foreground">{row.detail}</span>
+                        </button>
+                    </li>
+                ))}
+            </ul>
+        </section>
+    );
+}
+
+type TodayView = {
+    title: string;
+    detail: string;
+    shades: MuscleShades;
+    muscles: MuscleGroup[];
+    bodyLabel: string;
+};
+
+function describeSession(session: SessionDetail): TodayView {
+    const { loggedSets, targetSets } = session.state.progress;
+
+    return {
+        title: session.name,
+        detail: `${loggedSets} of ${targetSets} working sets logged.`,
+        shades: sessionShades(session.exercises),
+        muscles: [],
+        bodyLabel: 'The body, with the muscles you have worked so far shaded',
+    };
+}
+
+function describeRoutine({
+    routine,
+    recommended,
+}: {
+    routine: RoutineListItem | null;
+    recommended: RoutineListItem | null;
+}): TodayView {
+    if (routine === null)
+        return {
+            title: 'Empty workout',
+            detail: 'Start with nothing planned and add exercises as you train.',
+            shades: {},
+            muscles: [],
+            bodyLabel: 'The body, with no muscles shaded yet',
+        };
+
+    const muscles = routine.primaryMuscles ?? [];
+    const names = muscleSentence(muscles);
+    const lastDone = formatLastDone(routine.lastCompletedAt);
+    const isBestPick = routine.id === recommended?.id;
+
+    return {
+        title: routine.name,
+        detail: [
+            `${routineSize(routine)}.`,
+            isBestPick && 'Works your most rested muscles.',
+            lastDone && `${lastDone}.`,
+        ]
+            .filter(Boolean)
+            .join(' '),
+        shades: engagementShades(routine),
+        muscles,
+        bodyLabel: names ? `${routine.name} works ${names}` : `${routine.name} has no muscles tagged yet`,
+    };
+}
+
+function routineSize(routine: RoutineListItem): string {
+    const count = `${routine.exerciseCount} ${routine.exerciseCount === 1 ? 'exercise' : 'exercises'}`;
+    const duration = formatEstimatedDuration(routine.estimatedDurationSeconds);
+
+    return duration === null ? count : `${count}, ${duration.replace('~', 'about ')}`;
 }

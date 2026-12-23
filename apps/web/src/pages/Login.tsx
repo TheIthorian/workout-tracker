@@ -4,8 +4,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Loader2 } from 'lucide-react';
+import { PasswordField } from '@/components/common/PasswordField';
 import { AuthLayout } from '@/components/layout/AuthLayout';
 import { analyticsEvents, useAnalytics } from '@/lib/analytics';
 import { buildAuthPath, readReturnUrl, sanitizeReturnUrl } from '@/lib/return-url';
@@ -44,68 +43,46 @@ export default function Login(): JSX.Element {
     };
 
     return (
-        <AuthLayout>
-            <Card className="border-0 bg-transparent shadow-none">
-                <CardHeader className="px-0 pb-7 pt-0">
-                    <p className="eyebrow mb-3">Welcome back</p>
-                    <CardTitle className="text-4xl">Ready for your next rep?</CardTitle>
-                    <CardDescription>Sign in and pick up where you left off.</CardDescription>
-                </CardHeader>
-                <CardContent className="p-0">
-                    <form onSubmit={handleSubmit} className="space-y-4">
-                        <div className="space-y-2">
-                            <Label htmlFor="email">Email</Label>
-                            <Input
-                                id="email"
-                                type="email"
-                                autoComplete="email"
-                                autoCapitalize="none"
-                                placeholder="you@example.com"
-                                value={email}
-                                onChange={(e) => setEmail(e.target.value)}
-                                required
-                                disabled={isLoading}
-                            />
-                        </div>
+        <AuthLayout title="Welcome back">
+            <form onSubmit={handleSubmit} className="space-y-5">
+                <div className="space-y-2">
+                    <Label htmlFor="email">Email</Label>
+                    <Input
+                        id="email"
+                        type="email"
+                        autoComplete="email"
+                        autoCapitalize="none"
+                        className="h-[3.625rem]"
+                        value={email}
+                        onChange={(e) => setEmail(e.target.value)}
+                        required
+                        disabled={isLoading}
+                    />
+                </div>
 
-                        <div className="space-y-2">
-                            <Label htmlFor="password">Password</Label>
-                            <Input
-                                id="password"
-                                type="password"
-                                autoComplete="current-password"
-                                placeholder="••••••••"
-                                value={password}
-                                onChange={(e) => setPassword(e.target.value)}
-                                required
-                                disabled={isLoading}
-                            />
-                        </div>
+                <PasswordField
+                    id="password"
+                    autoComplete="current-password"
+                    value={password}
+                    onChange={setPassword}
+                    disabled={isLoading}
+                />
 
-                        <Button type="submit" className="w-full" disabled={isLoading}>
-                            {isLoading ? (
-                                <>
-                                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                                    Signing in...
-                                </>
-                            ) : (
-                                'Sign in'
-                            )}
-                        </Button>
+                <Button type="submit" size="lg" className="w-full" disabled={isLoading}>
+                    {isLoading ? 'Signing in…' : 'Sign in'}
+                </Button>
 
-                        <p className="text-center text-sm text-muted-foreground">
-                            Don't have an account?{' '}
-                            <Link
-                                to={buildAuthPath('/register', returnUrl)}
-                                state={{ from: (location.state as LocationState)?.from }}
-                                className="font-medium text-primary hover:underline"
-                            >
-                                Create an account
-                            </Link>
-                        </p>
-                    </form>
-                </CardContent>
-            </Card>
+                <p className="text-center text-muted-foreground">
+                    Don’t have an account?{' '}
+                    <Link
+                        to={buildAuthPath('/register', returnUrl)}
+                        state={{ from: (location.state as LocationState)?.from }}
+                        className="font-semibold text-foreground underline underline-offset-4"
+                    >
+                        Create an account
+                    </Link>
+                </p>
+            </form>
         </AuthLayout>
     );
 }

@@ -40,38 +40,39 @@ export function EquipmentSettings(): JSX.Element {
     const confirmDelete = (): void => {
         if (!deleting) return;
         remove.mutate(deleting.id, {
-            onSuccess: () => toast({ title: 'Preset deleted' }),
-            onError: () => toast({ title: 'Couldn’t delete the preset. Try again.' }),
+            onSuccess: () => toast({ title: 'Equipment setup deleted' }),
+            onError: () => toast({ title: 'Couldn’t delete the equipment setup. Try again.' }),
             onSettled: () => setDeleting(null),
         });
     };
 
     return (
-        <Card className="shadow-none">
+        <Card>
             <CardHeader className="flex flex-row flex-wrap items-start justify-between gap-3 space-y-0">
                 <div>
-                    <CardTitle className="text-xl">My equipment</CardTitle>
+                    <CardTitle>Equipment setups</CardTitle>
                     <CardDescription>
-                        A preset for each place you train. Pick one on the library to hide exercises you can’t do.
+                        An equipment setup for each place you train. Pick one in the library to hide exercises you can’t
+                        do.
                     </CardDescription>
                 </div>
-                <Button className="gap-2" onClick={openCreate}>
-                    <Plus className="h-4 w-4" aria-hidden />
-                    Add preset
+                <Button onClick={openCreate}>
+                    <Plus aria-hidden />
+                    Add setup
                 </Button>
             </CardHeader>
             <CardContent>
                 {isLoading ? (
-                    <LoadingState label="Loading presets…" />
+                    <LoadingState label="Loading equipment setups…" />
                 ) : isError ? (
                     <EmptyState
-                        title="Presets couldn’t load"
+                        title="Couldn’t load equipment setups"
                         description="Check your connection and try again."
                         actionLabel="Try again"
                         onAction={() => void refetch()}
                     />
                 ) : presets && presets.length > 0 ? (
-                    <ul className="divide-y">
+                    <ul>
                         {presets.map((preset) => (
                             <li key={preset.id} className="flex items-center gap-3 py-3">
                                 <div className="min-w-0 flex-1">
@@ -86,7 +87,7 @@ export function EquipmentSettings(): JSX.Element {
                                     aria-label={`Edit ${preset.name}`}
                                     onClick={() => openEdit(preset)}
                                 >
-                                    <Pencil className="h-4 w-4" aria-hidden />
+                                    <Pencil aria-hidden />
                                 </Button>
                                 <Button
                                     variant="ghost"
@@ -94,16 +95,16 @@ export function EquipmentSettings(): JSX.Element {
                                     aria-label={`Delete ${preset.name}`}
                                     onClick={() => setDeleting(preset)}
                                 >
-                                    <Trash2 className="h-4 w-4" aria-hidden />
+                                    <Trash2 aria-hidden />
                                 </Button>
                             </li>
                         ))}
                     </ul>
                 ) : (
                     <EmptyState
-                        title="No presets yet"
-                        description="Add one for your gym, one for home — then switch between them on the library."
-                        actionLabel="Add preset"
+                        title="No equipment setups yet"
+                        description="Add a setup for your gym or home, then use it to hide exercises you can’t do."
+                        actionLabel="Add setup"
                         onAction={openCreate}
                     />
                 )}
@@ -119,7 +120,7 @@ export function EquipmentSettings(): JSX.Element {
                     <AlertDialogHeader>
                         <AlertDialogTitle>Delete “{deleting?.name}”?</AlertDialogTitle>
                         <AlertDialogDescription>
-                            If it’s the preset you’re filtering by, the library goes back to showing all equipment.
+                            If it’s the setup you’re filtering by, the library goes back to showing all equipment.
                         </AlertDialogDescription>
                     </AlertDialogHeader>
                     <AlertDialogFooter>

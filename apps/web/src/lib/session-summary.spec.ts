@@ -23,7 +23,7 @@ describe('buildSessionSummary', () => {
 
         expect(summary).toBe(
             [
-                `Push day — ${formatDate('2026-09-17T10:00:00.000Z')}`,
+                `Push day, ${formatDate('2026-09-17T10:00:00.000Z')}`,
                 'Status: completed',
                 'Duration: 60 min',
                 'Working sets: 1 of 3',
@@ -76,7 +76,7 @@ describe('buildSessionSummary', () => {
     });
 
     it('says so when nothing was logged', () => {
-        expect(buildSessionSummary(makeSession({ exercises: [] }))).toContain('No exercises logged.');
+        expect(buildSessionSummary(makeSession({ exercises: [] }))).toContain('No exercises logged');
     });
 });
 
@@ -105,7 +105,15 @@ const baseExercise: SessionExercise = {
     targetWeightKg: null,
     targetDurationSeconds: null,
     targetDistanceM: null,
-    exercise: { id: 'exercise-1', name: 'Bench press', isCatalog: true, equipment: [], archivedAt: null },
+    exercise: {
+        id: 'exercise-1',
+        name: 'Bench press',
+        isCatalog: true,
+        equipment: [],
+        primaryMuscles: [],
+        secondaryMuscles: [],
+        archivedAt: null,
+    },
     sets: [],
 };
 

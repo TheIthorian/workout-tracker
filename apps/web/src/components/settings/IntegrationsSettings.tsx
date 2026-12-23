@@ -81,8 +81,8 @@ export function IntegrationsSettings(): JSX.Element {
     return (
         <>
             <div className="space-y-6">
-                <Card className="overflow-hidden border-border/80 shadow-sm">
-                    <CardHeader className="border-b border-border/60 bg-muted/20">
+                <Card>
+                    <CardHeader>
                         <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:gap-5">
                             <div className="shrink-0 sm:pt-0.5">
                                 <img
@@ -98,15 +98,15 @@ export function IntegrationsSettings(): JSX.Element {
                                 />
                             </div>
                             <div className="min-w-0 flex-1">
-                                <CardTitle className="text-xl">Connect your tools</CardTitle>
+                                <CardTitle>Connect an assistant</CardTitle>
                                 <CardDescription className="mt-1.5">
-                                    Add this server URL in Claude, Cursor, or another MCP client. It will send you here
-                                    to sign in and approve the connection — no keys to copy or keep safe.
+                                    Add this server URL in Claude, Cursor or another MCP client. It will send you here
+                                    to sign in and approve the connection. There are no keys to copy or keep safe.
                                 </CardDescription>
                             </div>
                         </div>
                     </CardHeader>
-                    <CardContent className="space-y-6 pt-6">
+                    <CardContent className="space-y-6">
                         <div className="space-y-2">
                             <Label htmlFor="mcp-url">Server URL</Label>
                             <div className="flex min-w-0 gap-2">
@@ -114,56 +114,56 @@ export function IntegrationsSettings(): JSX.Element {
                                     id="mcp-url"
                                     readOnly
                                     value={connection?.mcpUrl ?? ''}
-                                    className="min-w-0 flex-1 font-mono text-xs"
+                                    className="min-w-0 flex-1 font-mono text-sm"
                                 />
                                 <Button
                                     type="button"
                                     variant="secondary"
-                                    className="h-11 shrink-0 gap-1.5"
+                                    className="h-14 shrink-0"
                                     disabled={!connection}
                                     onClick={() => connection && copyMcpUrl(connection.mcpUrl)}
                                 >
-                                    {urlCopied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
+                                    {urlCopied ? <Check aria-hidden /> : <Copy aria-hidden />}
                                     Copy
                                 </Button>
                             </div>
-                            <p className="text-xs text-muted-foreground">
-                                Safe to share with an MCP client — it carries no credential of its own.
+                            <p className="text-sm text-muted-foreground">
+                                Safe to share with an MCP client. It carries no credential of its own.
                             </p>
                         </div>
 
                         <div className="space-y-3">
-                            <h3 className="text-sm font-medium text-foreground">Connected apps</h3>
+                            <h3 className="text-lg">Connected apps</h3>
                             {appsLoading ? (
                                 <p className="text-sm text-muted-foreground">Loading…</p>
                             ) : sortedApps.length === 0 ? (
                                 <p className="text-sm text-muted-foreground">
-                                    No apps connected yet. Add the URL above in your MCP client to get started.
+                                    No apps connected. Add the URL above in your MCP client to connect one.
                                 </p>
                             ) : (
                                 <ul className="space-y-3">
                                     {sortedApps.map((app) => (
-                                        <li key={app.clientId} className="rounded-lg border p-3">
+                                        <li key={app.clientId} className="rounded-xl bg-secondary py-3 pl-5 pr-2">
                                             <div className="flex items-start justify-between gap-2">
                                                 <div className="min-w-0">
                                                     <p className="flex flex-wrap items-center gap-x-2 font-medium">
                                                         {app.clientName}
                                                         {app.verified ? (
-                                                            <span className="inline-flex items-center gap-1 text-xs font-medium text-primary">
+                                                            <span className="inline-flex items-center gap-1 text-xs font-medium text-success">
                                                                 <BadgeCheck className="h-3.5 w-3.5" aria-hidden />
                                                                 Verified
                                                             </span>
                                                         ) : (
-                                                            <span className="inline-flex items-center gap-1 text-xs font-medium text-amber-600 dark:text-amber-500">
+                                                            <span className="inline-flex items-center gap-1 text-xs font-medium text-warning">
                                                                 <ShieldAlert className="h-3.5 w-3.5" aria-hidden />
                                                                 Unverified
                                                             </span>
                                                         )}
                                                     </p>
-                                                    <p className="mt-1 text-xs text-muted-foreground">
+                                                    <p className="mt-1 text-sm text-muted-foreground">
                                                         Connected {formatTimestamp(app.connectedAt)}
                                                         {app.lastUsedAt
-                                                            ? ` · Last used ${formatTimestamp(app.lastUsedAt)}`
+                                                            ? `, last used ${formatTimestamp(app.lastUsedAt)}`
                                                             : ''}
                                                     </p>
                                                 </div>
@@ -175,7 +175,7 @@ export function IntegrationsSettings(): JSX.Element {
                                                     disabled={disconnect.isPending}
                                                     aria-label={`Disconnect ${app.clientName}`}
                                                 >
-                                                    <Trash2 className="h-4 w-4 text-destructive" />
+                                                    <Trash2 className="text-destructive" aria-hidden />
                                                 </Button>
                                             </div>
                                         </li>

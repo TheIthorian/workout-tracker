@@ -136,8 +136,8 @@ class AppHttpClient {
         // session. A lockout comes back as 429 instead and falls through to handleAxiosError.
         if (isAppException(error) && error.response.data.title === 'Unauthorized') {
             toast({
-                title: 'Unable to sign in',
-                description: 'The email or password you entered is incorrect. Please try again.',
+                title: 'Couldn’t sign in',
+                description: 'Check your email and password, then try again.',
                 variant: 'destructive',
             });
         }
@@ -162,14 +162,14 @@ export function handleAxiosError(error: AxiosError<unknown>): void {
         } else {
             toast({
                 title: problemDetail.title || 'Error',
-                description: problemDetail.detail || 'An unexpected error occurred. Please try again later.',
+                description: problemDetail.detail || 'Something went wrong. Try again shortly.',
                 variant: 'destructive',
             });
         }
     } else if (error.response?.status && [502, 503, 504].includes(error.response.status)) {
         toast({
-            title: 'Network Error',
-            description: 'Unable to connect to the server. Please try again later.',
+            title: 'Can’t reach the server',
+            description: 'Check your connection and try again.',
             variant: 'destructive',
         });
     } else if (isAppException(error)) {
@@ -192,7 +192,7 @@ export function handleAxiosError(error: AxiosError<unknown>): void {
                 : undefined;
         toast({
             title: error.message || 'Error',
-            description: causeMsg || error.message || 'An unexpected error occurred. Please try again later.',
+            description: causeMsg || error.message || 'Something went wrong. Try again shortly.',
             variant: 'destructive',
         });
     }

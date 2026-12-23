@@ -1,7 +1,8 @@
 import { DEFAULT_REST_SECONDS } from '@app/domain';
 import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { Archive, ArrowLeft, BookOpen, Pencil, PersonStanding, RotateCcw, Timer, TrendingUp } from 'lucide-react';
+import { Archive, ArrowLeft, Pencil, RotateCcw, Timer } from 'lucide-react';
+import { APP_NAME } from '@/constants';
 import { formatDate } from '@/lib/date-format';
 import { toast } from '@/hooks/use-toast';
 import {
@@ -79,7 +80,7 @@ export default function ExerciseDetailPage(): JSX.Element {
         return (
             <div className="page-shell">
                 <EmptyState
-                    title="This exercise couldn’t load"
+                    title="Couldn’t load exercise"
                     description="Check your connection and try again."
                     actionLabel="Try again"
                     onAction={() => void refetch()}
@@ -112,18 +113,17 @@ export default function ExerciseDetailPage(): JSX.Element {
 
     return (
         <div className="page-shell">
-            <Button variant="ghost" className="mb-6 gap-2" onClick={() => navigate('/exercises')}>
-                <ArrowLeft className="h-4 w-4" aria-hidden />
-                Back to exercises
+            <Button variant="ghost" className="-ml-4 mb-3" onClick={() => navigate('/exercises')}>
+                <ArrowLeft aria-hidden />
+                Exercises
             </Button>
 
-            <div className="flex flex-wrap items-start justify-between gap-4 border-b pb-7">
+            <div className="flex flex-wrap items-start justify-between gap-4">
                 <div className="min-w-0 flex-1">
-                    <p className="eyebrow mb-3">Movement guide</p>
                     <h1 className="page-title break-words">{exercise.name}</h1>
-                    <div className="mt-2 flex flex-wrap gap-2">
-                        <Badge variant="secondary" className="gap-1">
-                            <Icon className="h-3 w-3" aria-hidden />
+                    <div className="mt-4 flex flex-wrap gap-2">
+                        <Badge variant="outline" className="gap-1.5">
+                            <Icon className="h-4 w-4" aria-hidden />
                             {label}
                         </Badge>
                         {exercise.equipment.length === 0 ? (
@@ -135,21 +135,21 @@ export default function ExerciseDetailPage(): JSX.Element {
                                 </Badge>
                             ))
                         )}
-                        {exercise.isCatalog && <Badge variant="outline">Forma guide</Badge>}
+                        {exercise.isCatalog && <Badge variant="outline">{APP_NAME} guide</Badge>}
                         {exercise.archivedAt && <Badge variant="secondary">Archived</Badge>}
                     </div>
                     <button
                         type="button"
-                        className="mt-3 inline-flex min-h-10 items-center gap-2 rounded-lg border border-border bg-card px-3 text-sm hover:bg-secondary"
+                        className="press mt-4 inline-flex min-h-12 items-center gap-2 rounded-full bg-quiet px-5 text-sm hover:bg-track focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                         onClick={() => setRestOpen(true)}
                     >
-                        <Timer className="h-4 w-4 text-primary" aria-hidden />
+                        <Timer className="h-5 w-5" aria-hidden />
                         <span className="text-muted-foreground">Rest between sets</span>
                         <span className="font-medium tabular-nums">
                             {restSeconds > 0 ? formatSessionClock(restSeconds) : 'Off'}
                         </span>
                         {exercise.restSeconds === null && (
-                            <span className="text-xs text-muted-foreground">(default)</span>
+                            <span className="text-sm text-muted-foreground">(default)</span>
                         )}
                     </button>
                 </div>
@@ -157,8 +157,8 @@ export default function ExerciseDetailPage(): JSX.Element {
                     whether there's unsaved guide text or an open link draft a close might
                     otherwise silently discard, so it alone can decide whether closing is safe. */}
                 {!isEditing && !exercise.isCatalog && (
-                    <Button variant="outline" className="gap-2" onClick={() => setEditing(true)}>
-                        <Pencil className="h-4 w-4" aria-hidden />
+                    <Button variant="outline" onClick={() => setEditing(true)}>
+                        <Pencil aria-hidden />
                         Edit guide
                     </Button>
                 )}
@@ -177,22 +177,16 @@ export default function ExerciseDetailPage(): JSX.Element {
                 // Held here rather than inside Tabs' own state so the chosen tab survives a trip
                 // through the editor and back.
                 <Tabs value={tab} onValueChange={setTab} className="mt-8">
-                    <TabsList
-                        aria-label="Exercise sections"
-                        className="h-auto w-full max-w-sm gap-1 rounded-xl border border-border/80 bg-muted/40 p-1.5"
-                    >
-                        <TabsTrigger value="guide" className="min-h-11 flex-1 gap-2 rounded-lg">
-                            <BookOpen className="h-4 w-4 shrink-0 opacity-70" aria-hidden />
+                    <TabsList aria-label="Exercise sections" className="w-full max-w-md">
+                        <TabsTrigger value="guide" className="flex-1">
                             Guide
                         </TabsTrigger>
                         {showMusclesTab && (
-                            <TabsTrigger value="muscles" className="min-h-11 flex-1 gap-2 rounded-lg">
-                                <PersonStanding className="h-4 w-4 shrink-0 opacity-70" aria-hidden />
+                            <TabsTrigger value="muscles" className="flex-1">
                                 Muscles
                             </TabsTrigger>
                         )}
-                        <TabsTrigger value="progress" className="min-h-11 flex-1 gap-2 rounded-lg">
-                            <TrendingUp className="h-4 w-4 shrink-0 opacity-70" aria-hidden />
+                        <TabsTrigger value="progress" className="flex-1">
                             Progress
                         </TabsTrigger>
                     </TabsList>
@@ -221,11 +215,11 @@ export default function ExerciseDetailPage(): JSX.Element {
             )}
 
             {!exercise.isCatalog && (
-                <div className="mt-8 flex flex-wrap items-center justify-between gap-3 border-t pt-6">
-                    <p className="text-xs text-muted-foreground">
+                <div className="mt-8 flex flex-wrap items-center justify-between gap-3">
+                    <p className="text-sm text-muted-foreground">
                         {exercise.archivedAt
-                            ? 'This movement is archived. Your guide and past workouts are safe.'
-                            : 'Keep your library focused. Archived exercises keep their history.'}
+                            ? 'This exercise is archived. Its guide and workout history are unchanged.'
+                            : 'Archive exercises you’re not using. Their guides and workout history stay available.'}
                     </p>
                     <Button variant="ghost" className="text-muted-foreground" onClick={() => setArchiveOpen(true)}>
                         {exercise.archivedAt ? <RotateCcw /> : <Archive />}
@@ -237,12 +231,12 @@ export default function ExerciseDetailPage(): JSX.Element {
                 <DialogContent>
                     <DialogHeader>
                         <DialogTitle>
-                            {exercise.archivedAt ? 'Bring this movement back?' : 'Archive this exercise?'}
+                            {exercise.archivedAt ? 'Restore this exercise?' : 'Archive this exercise?'}
                         </DialogTitle>
                         <DialogDescription>
                             {exercise.archivedAt
                                 ? 'It will appear in your library again.'
-                                : 'It will be hidden from your active library. Your guide and workout history stay safe, and you can restore it anytime.'}
+                                : 'It will be hidden from your active library. Its guide and workout history stay available, and you can restore it at any time.'}
                         </DialogDescription>
                     </DialogHeader>
                     <DialogFooter>
@@ -283,29 +277,28 @@ export default function ExerciseDetailPage(): JSX.Element {
                 onSave={handleSaveRest}
             />
 
-            <section className="mt-10 border-t border-border pt-8" aria-labelledby="exercise-history-heading">
-                <h2 id="exercise-history-heading" className="font-heading text-xl">
+            <section className="mt-10" aria-labelledby="exercise-history-heading">
+                <h2 id="exercise-history-heading" className="text-[1.75rem] leading-none">
                     Recent workouts
                 </h2>
                 {isHistoryLoading ? (
                     <p className="mt-3 text-sm text-muted-foreground">Loading workout history…</p>
                 ) : (history?.data.length ?? 0) === 0 ? (
-                    <p className="mt-3 text-sm text-muted-foreground">No completed workouts for this exercise yet.</p>
+                    <p className="mt-3 text-sm text-muted-foreground">
+                        Finish a workout with this exercise to see it here.
+                    </p>
                 ) : (
-                    <ul className="mt-4 space-y-3">
+                    <ul className="surface mt-4 p-3">
                         {history?.data.slice(0, RECENT_WORKOUTS_SHOWN).map((appearance) => (
-                            <li
-                                key={appearance.sessionExerciseId}
-                                className="rounded-xl border border-border bg-card p-4"
-                            >
+                            <li key={appearance.sessionExerciseId} className="p-3">
                                 <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
                                     <Link
-                                        className="font-medium hover:underline"
+                                        className="text-lg font-semibold hover:underline"
                                         to={`/sessions/${appearance.sessionId}`}
                                     >
                                         {appearance.sessionName}
                                     </Link>
-                                    <time className="text-xs text-muted-foreground" dateTime={appearance.completedAt}>
+                                    <time className="text-sm text-muted-foreground" dateTime={appearance.completedAt}>
                                         {formatDate(appearance.completedAt)}
                                     </time>
                                 </div>
@@ -314,7 +307,7 @@ export default function ExerciseDetailPage(): JSX.Element {
                                         ? 'No sets recorded'
                                         : appearance.sets
                                               .map((set) => describeSet({ trackingType: appearance.trackingType, set }))
-                                              .join(' · ')}
+                                              .join(', ')}
                                 </p>
                             </li>
                         ))}

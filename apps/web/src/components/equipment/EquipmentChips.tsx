@@ -2,7 +2,7 @@ import { cn } from '@/lib/utils';
 import { EQUIPMENT_META, EQUIPMENT_ORDER, type Equipment } from '@/models/equipment';
 
 const CHIP_CLASS =
-    'inline-flex max-w-full items-center gap-1 truncate rounded-full bg-secondary px-2 py-0.5 text-[11px] leading-5 text-muted-foreground';
+    'inline-flex max-w-full items-center gap-1.5 truncate rounded-full bg-quiet px-3 py-1 text-xs text-muted-foreground';
 
 type EquipmentChipsProps = {
     /** Undefined when the API predates the field on this resource, which reads as "not known", not "none". */
@@ -34,7 +34,7 @@ export function EquipmentChips({ equipment, max, className }: EquipmentChipsProp
 
                     return (
                         <span key={item} className={CHIP_CLASS}>
-                            <Icon className="h-3 w-3 shrink-0" aria-hidden />
+                            <Icon className="h-4 w-4 shrink-0" aria-hidden />
                             {label}
                         </span>
                     );

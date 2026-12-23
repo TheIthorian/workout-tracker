@@ -7,8 +7,8 @@ export enum StartWorkoutBlockedReason {
 /** The sentence shown wherever a start control is disabled, keyed by the blocker. */
 export const START_WORKOUT_BLOCKED_MESSAGES: Record<StartWorkoutBlockedReason, string> = {
     [StartWorkoutBlockedReason.ActiveSession]:
-        'You already have a workout in progress. Finish or abandon it to start another.',
-    [StartWorkoutBlockedReason.RoutineArchived]: 'This routine is archived. Restore it to train with it again.',
+        'A workout is already in progress. Finish or abandon it before starting another.',
+    [StartWorkoutBlockedReason.RoutineArchived]: 'This routine is archived. Restore it before starting this workout.',
 };
 
 /**

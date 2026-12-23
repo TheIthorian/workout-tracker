@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { type Db } from '@app/db';
 import { startTestDatabase } from '@app/db/testing';
-import { DEFAULT_REST_SECONDS, Equipment } from '@app/domain';
+import { DEFAULT_REST_SECONDS, Equipment, MuscleGroup } from '@app/domain';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { ExercisesService } from './exercises.service.js';
 import { seedCatalogExercise, seedUser, seedWorkspace } from './testing.js';
@@ -63,6 +63,32 @@ describe('session exercise equipment', () => {
             [Equipment.Barbell, Equipment.Bench],
             [],
         ]);
+
+        await sessions.abandon({ userId, workspaceId, sessionId });
+    });
+});
+
+describe('session exercise muscles', () => {
+    it('carries what each exercise works, so a workout can be drawn as it is logged', async () => {
+        const benchId = await seedCatalogExercise(db, {
+            slug: `catalog-${randomUUID()}`,
+            primaryMuscles: [MuscleGroup.Chest],
+            secondaryMuscles: [MuscleGroup.Triceps],
+        });
+        const { id: sessionId } = await sessions.start({ userId, workspaceId });
+
+        const detail = await sessions.addExercise({
+            userId,
+            workspaceId,
+            sessionId,
+            exerciseId: benchId,
+            targetSets: 3,
+        });
+
+        expect(detail.exercises[0]?.exercise).toMatchObject({
+            primaryMuscles: [MuscleGroup.Chest],
+            secondaryMuscles: [MuscleGroup.Triceps],
+        });
 
         await sessions.abandon({ userId, workspaceId, sessionId });
     });

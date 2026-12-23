@@ -43,15 +43,13 @@ export function MuscleTagPicker({
 
     return (
         <div role="group" aria-label="Muscles worked" className="space-y-4">
-            <p className="text-xs text-muted-foreground">
-                Tap once for a <span className="font-medium text-foreground">main</span> muscle, twice for one it{' '}
-                <span className="font-medium text-foreground">also works</span>, again to clear.
+            <p className="text-sm text-muted-foreground">
+                Tap once for a <span className="font-medium text-foreground">main</span> muscle, twice for an{' '}
+                <span className="font-medium text-foreground">also worked</span> muscle, then again to clear.
             </p>
             {MUSCLE_REGIONS.map(({ region, muscles }) => (
                 <div key={region}>
-                    <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                        {BODY_REGION_LABEL[region]}
-                    </p>
+                    <p className="mb-2 text-sm text-muted-foreground">{BODY_REGION_LABEL[region]}</p>
                     <div className="flex flex-wrap gap-2">
                         {muscles.map((muscle) => {
                             const state = stateOf({ muscle, value });
@@ -64,12 +62,11 @@ export function MuscleTagPicker({
                                     aria-pressed={state !== TagState.Untagged}
                                     onClick={() => cycle(muscle)}
                                     className={cn(
-                                        'min-h-11 rounded-full border px-4 text-sm font-medium transition-colors',
+                                        'min-h-11 rounded-full px-4 text-sm font-medium transition-colors',
                                         'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50',
-                                        state === TagState.Primary &&
-                                            'border-primary bg-primary text-primary-foreground',
-                                        state === TagState.Secondary && 'border-primary bg-primary/15 text-foreground',
-                                        state === TagState.Untagged && 'border-border bg-card hover:bg-secondary',
+                                        state === TagState.Primary && 'bg-primary text-primary-foreground',
+                                        state === TagState.Secondary && 'bg-track ring-2 ring-inset ring-primary',
+                                        state === TagState.Untagged && 'bg-quiet hover:bg-track',
                                     )}
                                 >
                                     {MUSCLE_META[muscle].label}

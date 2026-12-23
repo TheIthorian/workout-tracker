@@ -132,7 +132,7 @@ function SetField({
         <div className="space-y-1">
             {/* Every label row reserves the hint's height, so a hinted field still lines up with its neighbours. */}
             <div className="flex min-h-8 items-center gap-1">
-                <Label className="text-xs text-muted-foreground">
+                <Label className="text-sm text-muted-foreground">
                     {label}
                     {required && <span className="text-destructive"> *</span>}
                 </Label>
@@ -143,7 +143,7 @@ function SetField({
                 inputMode="decimal"
                 value={value}
                 onChange={(event) => onChange(event.target.value)}
-                className="h-10"
+                className="text-lg font-semibold tabular-nums"
                 {...inputProps}
             />
         </div>

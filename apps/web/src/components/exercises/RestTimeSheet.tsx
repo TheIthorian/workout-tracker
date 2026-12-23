@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react';
-import { Timer } from 'lucide-react';
 import { StepperField } from '@/components/common/StepperField';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
@@ -38,15 +37,10 @@ export function RestTimeSheet({
 
     return (
         <Sheet open={open} onOpenChange={onOpenChange}>
-            <SheetContent side="bottom" className="rounded-t-2xl md:mx-auto md:max-w-md">
+            <SheetContent side="bottom" className="md:mx-auto md:max-w-md">
                 <SheetHeader className="text-left">
-                    <SheetTitle className="flex items-center gap-2">
-                        <Timer className="h-5 w-5" aria-hidden />
-                        Rest between sets
-                    </SheetTitle>
-                    <SheetDescription>
-                        {exerciseName}. Applies every time you train it, in any routine.
-                    </SheetDescription>
+                    <SheetTitle>Rest between sets</SheetTitle>
+                    <SheetDescription>{exerciseName}. Used whenever you train this exercise.</SheetDescription>
                 </SheetHeader>
                 <div className="mt-6 space-y-4">
                     <StepperField
@@ -63,14 +57,13 @@ export function RestTimeSheet({
                                 key={seconds}
                                 type="button"
                                 variant={value === seconds ? 'default' : 'secondary'}
-                                className="h-11"
                                 onClick={() => setDraft(seconds)}
                             >
                                 {describeRest(seconds)}
                             </Button>
                         ))}
                     </div>
-                    <Button className="h-12 w-full" disabled={isSaving} onClick={() => onSave(value)}>
+                    <Button size="lg" className="w-full" disabled={isSaving} onClick={() => onSave(value)}>
                         {isSaving ? 'Saving…' : 'Save rest time'}
                     </Button>
                 </div>

@@ -1,9 +1,17 @@
 import { StrictMode, Suspense, lazy, type ReactNode } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { PostHogProvider } from '@posthog/react';
-import { createBrowserRouter, createRoutesFromElements, Outlet, Route, RouterProvider } from 'react-router-dom';
+import {
+    createBrowserRouter,
+    createRoutesFromElements,
+    Navigate,
+    Outlet,
+    Route,
+    RouterProvider,
+} from 'react-router-dom';
 import { AnalyticsBridge } from '@/components/AnalyticsBridge';
 import { FullPageSpinner } from '@/components/FullPageSpinner';
+import { HomeRoute } from '@/components/HomeRoute';
 import { AppLayout } from '@/components/layout/AppLayout';
 import { ProtectedRoute } from '@/components/ProtectedRoute';
 import { ThemeProvider } from '@/components/theme-provider';
@@ -25,6 +33,7 @@ const ExerciseDetailPage = lazy(() => import('./pages/exercises/ExerciseDetailPa
 const TodayPage = lazy(() => import('./pages/TodayPage'));
 const HistoryPage = lazy(() => import('./pages/HistoryPage'));
 const SessionDetailPage = lazy(() => import('./pages/sessions/SessionDetailPage'));
+const MarketingPage = lazy(() => import('./pages/MarketingPage'));
 const NotFoundError = lazy(() => import('./pages/NotFoundError'));
 const ForbiddenError = lazy(() => import('./pages/ForbiddenError'));
 const OAuthConsentPage = lazy(() => import('./pages/oauth/OAuthConsentPage'));
@@ -102,13 +111,13 @@ const router = createBrowserRouter(
             <Route
                 path="/"
                 element={
-                    <ProtectedRoute>
+                    <HomeRoute welcome={<MarketingPage />}>
                         <AppLayout />
-                    </ProtectedRoute>
+                    </HomeRoute>
                 }
             >
                 <Route index element={<TodayPage />} />
-                <Route path="today" element={<TodayPage />} />
+                <Route path="today" element={<Navigate to="/" replace />} />
                 <Route path="routines" element={<RoutinesListPage />} />
                 <Route path="routines/:routineId" element={<RoutineDetailPage />} />
                 <Route path="exercises" element={<ExercisesListPage />} />

@@ -138,7 +138,7 @@ function renderForm({
         </TooltipProvider>,
     );
     const scope = within(container);
-    const suggestName = 'Suggest my next set';
+    const suggestName = 'Use suggestion';
 
     return {
         rpeInput: () => scope.getByRole<HTMLInputElement>('spinbutton', { name: 'RPE' }),
@@ -198,7 +198,15 @@ function buildExercise(): SessionExercise {
         targetWeightKg: 60,
         targetDurationSeconds: null,
         targetDistanceM: null,
-        exercise: { id: 'exercise-1', name: 'Back Squat', isCatalog: true, equipment: [], archivedAt: null },
+        exercise: {
+            id: 'exercise-1',
+            name: 'Back Squat',
+            isCatalog: true,
+            equipment: [],
+            primaryMuscles: [],
+            secondaryMuscles: [],
+            archivedAt: null,
+        },
         sets: [],
     };
 }

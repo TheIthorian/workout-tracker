@@ -32,12 +32,12 @@ export function EquipmentFilterChip({
                 <Button
                     variant={preset ? 'secondary' : 'outline'}
                     size="sm"
-                    className="h-10 gap-2 rounded-full"
+
                     aria-label="Filter by equipment"
                 >
-                    <SlidersHorizontal className="h-4 w-4" aria-hidden />
+                    <SlidersHorizontal aria-hidden />
                     <span className="max-w-[10rem] truncate">{preset ? preset.name : 'All equipment'}</span>
-                    <ChevronDown className="h-4 w-4 opacity-60" aria-hidden />
+                    <ChevronDown className="opacity-60" aria-hidden />
                 </Button>
             </PopoverTrigger>
             <PopoverContent align="start" className="w-72 p-2">
@@ -53,8 +53,8 @@ export function EquipmentFilterChip({
                                     aria-selected={selected}
                                     onClick={() => onSelect(row.id)}
                                     className={cn(
-                                        'flex min-h-11 w-full items-center gap-3 rounded-lg px-3 py-2 text-left text-sm',
-                                        selected ? 'bg-primary/5 font-medium' : 'hover:bg-secondary',
+                                        'flex min-h-11 w-full items-center gap-3 rounded-full px-4 py-2 text-left text-sm',
+                                        selected ? 'bg-secondary font-semibold' : 'hover:bg-secondary',
                                     )}
                                 >
                                     <span className="min-w-0 flex-1">
@@ -65,7 +65,7 @@ export function EquipmentFilterChip({
                                             </span>
                                         )}
                                     </span>
-                                    {selected && <Check className="h-4 w-4 text-primary" aria-hidden />}
+                                    {selected && <Check className="h-5 w-5" aria-hidden />}
                                 </button>
                             </li>
                         );
@@ -74,7 +74,7 @@ export function EquipmentFilterChip({
                 {showManageLink && (
                     <Link
                         to="/settings?tab=equipment"
-                        className="mt-1 flex min-h-11 items-center gap-2 rounded-lg px-3 text-sm text-muted-foreground hover:bg-secondary"
+                        className="mt-1 flex min-h-11 items-center gap-2 rounded-full px-4 text-sm text-muted-foreground hover:bg-secondary"
                     >
                         <Settings2 className="h-4 w-4" aria-hidden />
                         Manage equipment

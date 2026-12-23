@@ -1,4 +1,4 @@
-import { Equipment, RoutineOrder, TrackingType } from '@app/domain';
+import { Equipment, MuscleGroup, RoutineOrder, TrackingType } from '@app/domain';
 import { z } from 'zod';
 import { guidSchema, paginatedResponseSchema, paginationQuerySchema } from './primitives.js';
 
@@ -55,6 +55,10 @@ export const routineListItemSchema = routineResponseSchema.extend({
      * it is done. Null when the routine is excluded from recommendations, archived, or empty.
      */
     recommendationScore: z.number().int().min(0).max(100).nullable(),
+    /** Every muscle some exercise in the routine is primarily for. */
+    primaryMuscles: z.array(z.enum(MuscleGroup)),
+    /** Muscles the routine only works along the way; never repeats one in `primaryMuscles`. */
+    secondaryMuscles: z.array(z.enum(MuscleGroup)),
 });
 
 export const routineListResponseSchema = paginatedResponseSchema(routineListItemSchema);
